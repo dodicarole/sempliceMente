@@ -30,19 +30,42 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
   const [school, setSchool] = useState<RStory[]>([])
   useEffect(() => { setSt(loadReadSettings()) }, [])
   useEffect(() => () => hush(), [])
-  // i testi di scuola inseriti dal genitore (non nella demo)
+  // I testi vengono mostrati solo dopo aver ottenuto i link firmati delle foto.
+  // Così anche l'apertura diretta dal piano di lavoro usa la stessa versione completa.
   useEffect(() => {
     if (allowSettings) return
-    fetch('/api/read-texts').then(r => (r.ok ? r.json() : { items: [] })).then(j => {
-      const list = (j.items as ReadTextRow[] ?? []).map(toStory); setSchool(list)
-      // le foto dei pezzetti: si chiedono i link firmati (validi qualche ora) e si mettono al loro posto
-      const urls = [...new Set(list.flatMap(x => x.parts.map(p => p.img).filter((u): u is string => !!u)))]
-      if (urls.length) fetch('/api/qphotos?u=' + encodeURIComponent(JSON.stringify(urls))).then(r => (r.ok ? r.json() : { map: {} })).then(m => {
-        const map = (m.map ?? {}) as Record<string, string>
-        setSchool(cur => cur.map(x => ({ ...x, parts: x.parts.map(p => (p.img ? { ...p, img: map[p.img] ?? '' } : p)) })))
-      }).catch(() => {})
-      const a = takeOpenHint('capisco'); const f = a && list.find(x => x.id === a.item); if (f) setStory(f)    // dal piano di lavoro: il testo della scadenza
-    }).catch(() => {})
+    let cancelled = false
+    const load = async () => {
+      try {
+        const r = await fetch('/api/read-texts')
+        if (!r.ok) return
+        const j = await r.json()
+        const rows = (j.items as ReadTextRow[] ?? [])
+        const rawStories = rows.map(toStory)
+        const urls = [...new Set(rawStories.flatMap(x => x.parts.map(p => p.img).filter((u): u is string => !!u)))]
+        let map: Record<string, string> = {}
+        if (urls.length) {
+          const photos = await fetch('/api/qphotos?u=' + encodeURIComponent(JSON.stringify(urls)))
+          if (photos.ok) {
+            const result = await photos.json()
+            map = (result.map ?? {}) as Record<string, string>
+          }
+        }
+        const list = rawStories.map(x => ({
+          ...x,
+          parts: x.parts.map(p => p.img ? { ...p, img: map[p.img] ?? '' } : p),
+        }))
+        if (cancelled) return
+        setSchool(list)
+        const a = takeOpenHint('capisco')
+        const selected = a && list.find(x => x.id === a.item)
+        if (selected) setStory(selected) // dal piano di lavoro: usa il testo già completo dei link firmati
+      } catch (_) {
+        // Se il caricamento fallisce, non mostriamo link privati non utilizzabili.
+      }
+    }
+    void load()
+    return () => { cancelled = true }
   }, [allowSettings])
   return (
     <>
