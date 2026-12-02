@@ -35,8 +35,13 @@ import GlrView from '@/components/GlrView'
 import DomandeView from '@/components/DomandeView'
 import AmiciView from '@/components/AmiciView'
 import ChiView from '@/components/ChiView'
+import PrepView from '@/components/PrepView'
+import MieView from '@/components/MieView'
+import LettereView from '@/components/LettereView'
+import CuccioliView from '@/components/CuccioliView'
 import CosaFaView from '@/components/CosaFaView'
 import PlanToday from '@/components/PlanToday'
+import HomeFolders from '@/components/HomeFolders'
 import PlanTracker from '@/components/PlanTracker'
 import { builtinStories } from '@/lib/builtinStories'
 import { useT } from '@/lib/i18n'
@@ -53,7 +58,7 @@ import s from './page.module.css'
 
 type AuthState    = 'loading' | 'unauthenticated' | 'authenticated'
 type View         = 'child' | 'parent'
-type ChildSection = 'home' | 'zaino' | 'routine' | 'agenda' | 'timer' | 'emotions' | 'storie' | 'numeri' | 'tabelline' | 'scomponi' | 'nomi' | 'english' | 'primapoi' | 'calma' | 'stelline' | 'orologio' | 'soldi' | 'sillabe' | 'doppie' | 'confronta' | 'contrari' | 'precsucc' | 'diario' | 'capisco' | 'giochi' | 'poesia' | 'hoha' | 'femminile' | 'serve' | 'piugrande' | 'glr' | 'domande' | 'amici' | 'chi' | 'cosafa'
+type ChildSection = 'home' | 'zaino' | 'routine' | 'agenda' | 'timer' | 'emotions' | 'storie' | 'numeri' | 'tabelline' | 'scomponi' | 'nomi' | 'english' | 'primapoi' | 'calma' | 'stelline' | 'orologio' | 'soldi' | 'sillabe' | 'doppie' | 'confronta' | 'contrari' | 'precsucc' | 'diario' | 'capisco' | 'giochi' | 'poesia' | 'hoha' | 'femminile' | 'serve' | 'piugrande' | 'glr' | 'domande' | 'amici' | 'chi' | 'cosafa' | 'prep' | 'mie' | 'lettere' | 'cuccioli'
 type ParentState  = 'locked' | 'unlocked' | 'changing-pin-1' | 'changing-pin-2'
 
 // ── Demo data (stessi contenuti di default di un nuovo account) ─────────────
@@ -117,15 +122,11 @@ export default function Home() {
         <span className={s.featureSub}>{x.sub}</span>
       </button>
     )
-    return (
-      <div className={s.homeGrid}>
-        {daily.length > 0 && <h2 className={s.homeGroup}>{t.daily.groupDaily}</h2>}
-        {daily.map(card)}
-        {learn.some(x => !x.it || lang === 'it') && <h2 className={s.homeGroup}>{t.daily.groupLearn}</h2>}
-        {learn.map(card)}
-        {!daily.length && !learn.some(x => !x.it || lang === 'it') && <p className={s.homeGroup} style={{ textTransform: 'none' }}>{t.children.allHidden}</p>}
-      </div>
-    )
+    // 🏠 la home a cartelle (le sezioni nascoste al figlio e quelle solo italiane non compaiono)
+    const visible = [...daily, ...learn].filter(x => !x.it || lang === 'it')
+    if (!visible.length) return <p className={s.homeGroup} style={{ textTransform: 'none' }}>{t.children.allHidden}</p>
+    void card
+    return <HomeFolders cards={visible} onOpen={id => setChildSection(id)} />
   }
   const [parentState,  setParentState]  = useState<ParentState>('locked')
   // dopo 2 ore l'area Genitore si richiude da sola (come fa il server): serve di nuovo il PIN
@@ -349,6 +350,14 @@ export default function Home() {
               <CosaFaView onBack={() => setChildSection('home')} />
             ) : childSection === 'chi' ? (
               <ChiView allowSettings onBack={() => setChildSection('home')} />
+            ) : childSection === 'prep' ? (
+              <PrepView allowSettings onBack={() => setChildSection('home')} />
+            ) : childSection === 'mie' ? (
+              <MieView allowSettings onBack={() => setChildSection('home')} />
+            ) : childSection === 'lettere' ? (
+              <LettereView allowSettings onBack={() => setChildSection('home')} />
+            ) : childSection === 'cuccioli' ? (
+              <CuccioliView allowSettings onBack={() => setChildSection('home')} />
             ) : (
               <AgendaView items={DEMO_AGENDA} dayIndex={demoDayIndex} dateLabel={dateLabel} onBack={() => setChildSection('home')} />
             )}
@@ -488,6 +497,14 @@ export default function Home() {
               <CosaFaView onBack={() => setChildSection('home')} />
             ) : childSection === 'chi' ? (
               <ChiView onBack={() => setChildSection('home')} />
+            ) : childSection === 'prep' ? (
+              <PrepView onBack={() => setChildSection('home')} />
+            ) : childSection === 'mie' ? (
+              <MieView onBack={() => setChildSection('home')} />
+            ) : childSection === 'lettere' ? (
+              <LettereView onBack={() => setChildSection('home')} />
+            ) : childSection === 'cuccioli' ? (
+              <CuccioliView onBack={() => setChildSection('home')} />
             ) : (
               <AgendaView items={agendaItems} dayIndex={dayIndex} dateLabel={dateLabel} onBack={() => setChildSection('home')} />
             )}

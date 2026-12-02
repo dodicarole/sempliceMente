@@ -134,7 +134,7 @@ const FAM=[
  {id:1,name:'-o → -a',col:'var(--f1)',hint:'Le parole che finiscono in -o prendono la -a.',
   w:[['il maestro','la maestra','teacherM','teacherW','📚'],['il cuoco','la cuoca','man','woman','🍳'],['il postino','la postina','man','woman','✉️'],['il bambino','la bambina','boy','girl',''],
      ['il nonno','la nonna','grandpa','granny',''],['il ballerino','la ballerina','boy2','girl3','🩰'],['il fornaio','la fornaia','man','woman','🥖'],['il contadino','la contadina','man','woman','🥕'],
-     ['il cugino','la cugina','boy3','girl2',''],['il gatto','la gatta','A🐱','A🐱🎀','']]},
+     ['il cugino','la cugina','boy3','girl2',''],['il gatto','la gatta','A🐱','A🐱🎀',''],['l\'orso','l\'orsa','A🐻','A🐻🎀','']]},
  {id:2,name:'-e → -essa',col:'var(--f2)',hint:'Alcune parole in -e prendono -essa.',
   w:[['il dottore','la dottoressa','man','woman','🩺'],['il professore','la professoressa','teacherM','teacherW','📐'],['lo studente','la studentessa','boy','girl','🎒'],
      ['il principe','la principessa','boy2','girl','👑'],['il campione','la campionessa','boy','girl3','🏆'],['il leone','la leonessa','A🦁','A🦁🎀','']]},

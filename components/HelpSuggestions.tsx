@@ -15,7 +15,9 @@ export default function HelpSuggestions({ onChange }: { onChange?: () => void })
   const [list, setList] = useState<Proposal[]>([])
   const [msg, setMsg] = useState('')
   useEffect(() => { setList(proposals()) }, [active?.id])
-  if (!list.length) return msg ? <div className={s.toast}>{msg}</div> : null
+  // il «Fatto!» dopo aver accettato sparisce da solo dopo qualche secondo
+  useEffect(() => { if (!msg) return; const id = setTimeout(() => setMsg(''), 4000); return () => clearTimeout(id) }, [msg])
+  if (!list.length) return msg ? <div className={s.toast} role="status">{msg}</div> : null
   const name = active?.name || '…', g = active?.gender ?? 'n'
   const refresh = () => { setList(proposals()); setMsg(t.coach.done); onChange?.() }
   return (

@@ -104,6 +104,7 @@ export function acceptProposal(p: Proposal) {
   try { localStorage.setItem(g.storage, JSON.stringify({ ...cur, [p.step.key]: val })) } catch (_) {}
   const l = load(), gl: GameLog = l[p.game] ?? { answers: [] }
   gl.last = p.kind === 'ready' ? { step: p.step, at: gl.count ?? 0 } : undefined
+  gl.snoozeUntil = (gl.count ?? gl.answers.length) + SNOOZE   // l'avviso si chiude e non torna subito
   l[p.game] = gl; save(l)
 }
 /** Il genitore dice "non ancora": se ne riparla dopo altre 10 risposte */

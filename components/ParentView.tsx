@@ -6,6 +6,7 @@ import NumbersSettingsPanel from './NumbersSettingsPanel'
 import TablesSettingsPanel from './TablesSettingsPanel'
 import ChildrenPanel, { ChildTabs } from './ChildrenPanel'
 import HelpSuggestions from './HelpSuggestions'
+import { PalloncinoSettingsPanel } from './PalloncinoGame'
 import DiaryView from './DiaryView'
 import { ReadUnderstandSettingsPanel } from './ReadUnderstandView'
 import ReadTextsEditor from './ReadTextsEditor'
@@ -21,6 +22,10 @@ import { SpellSettingsPanel } from './EnglishSpell'
 import { DomandeSettingsPanel } from './DomandeView'
 import { AmiciSettingsPanel } from './AmiciView'
 import { ChiSettingsPanel } from './ChiView'
+import { PrepSettingsPanel } from './PrepView'
+import { MieSettingsPanel } from './MieView'
+import { LettereSettingsPanel } from './LettereView'
+import { CuccioliSettingsPanel } from './CuccioliView'
 import ZainoSchoolPanel from './ZainoSchoolPanel'
 import FunSettingsPanel from './FunSettingsPanel'
 import SplitSettingsPanel from './SplitSettingsPanel'
@@ -40,7 +45,7 @@ import LanguagePicker from './LanguagePicker'
 import { useChildren } from '@/lib/children'
 import { shrinkPhoto } from '@/lib/diary'
 
-type Section = 'figli' | 'piano' | 'zaino' | 'routine' | 'agenda' | 'emozioni' | 'storie' | 'numeri' | 'tabelline' | 'scomponi' | 'nomi' | 'english' | 'primapoi' | 'stelline' | 'doppie' | 'confronta' | 'contrari' | 'precsucc' | 'diario' | 'capisco' | 'giochi' | 'poesia' | 'hoha' | 'femminile' | 'serve' | 'piugrande' | 'glr' | 'domande' | 'amici' | 'chi' | 'lettura'
+type Section = 'figli' | 'piano' | 'zaino' | 'routine' | 'agenda' | 'emozioni' | 'storie' | 'numeri' | 'tabelline' | 'scomponi' | 'nomi' | 'english' | 'primapoi' | 'stelline' | 'doppie' | 'confronta' | 'contrari' | 'precsucc' | 'diario' | 'capisco' | 'giochi' | 'poesia' | 'hoha' | 'femminile' | 'serve' | 'piugrande' | 'glr' | 'domande' | 'amici' | 'chi' | 'prep' | 'mie' | 'lettere' | 'cuccioli' | 'lettura'
 
 interface Props {
   schedule: ScheduleItem[][]
@@ -278,13 +283,13 @@ export default function ParentView({ schedule, routineItems, agendaItems, emotio
       <HelpSuggestions key={kidsInParent.active?.id ?? 'nessuno'} onChange={() => setHelpVersion(v => v + 1)} />
 
       <div className={s.sectionToggle}>
-        {(['figli', 'piano', 'zaino', 'routine', 'agenda', 'diario', 'emozioni', 'storie', 'primapoi', 'stelline', 'numeri', 'confronta', 'piugrande', 'amici', 'precsucc', 'tabelline', 'scomponi', 'contrari', 'capisco', 'glr', 'chi', 'domande', 'nomi', 'doppie', 'hoha', 'femminile', 'serve', 'english', 'giochi', 'poesia', 'lettura'] as Section[]).filter(sec => (sec !== 'nomi' && sec !== 'doppie' && sec !== 'hoha' && sec !== 'femminile' && sec !== 'piugrande' && sec !== 'glr' && sec !== 'domande' && sec !== 'amici' && sec !== 'chi' && sec !== 'poesia') || lang === 'it').map(sec => (
+        {(['figli', 'piano', 'zaino', 'routine', 'agenda', 'diario', 'emozioni', 'storie', 'primapoi', 'stelline', 'numeri', 'confronta', 'piugrande', 'amici', 'lettere', 'precsucc', 'tabelline', 'scomponi', 'contrari', 'capisco', 'glr', 'mie', 'chi', 'domande', 'nomi', 'doppie', 'hoha', 'femminile', 'prep', 'serve', 'cuccioli', 'english', 'giochi', 'poesia', 'lettura'] as Section[]).filter(sec => (sec !== 'nomi' && sec !== 'doppie' && sec !== 'hoha' && sec !== 'piugrande' && sec !== 'glr' && sec !== 'domande' && sec !== 'amici' && sec !== 'chi' && sec !== 'prep' && sec !== 'mie' && sec !== 'poesia') || lang === 'it').map(sec => (
           <button
             key={sec}
             className={`${s.sectionBtn}${section === sec ? ` ${s.sectionActive}` : ''}`}
             onClick={() => handleSectionChange(sec)}
           >
-            {sec === 'zaino' ? '🎒' : sec === 'routine' ? '🌅' : sec === 'agenda' ? '📅' : sec === 'emozioni' ? '💗' : sec === 'storie' ? '📖' : sec === 'numeri' ? '🔢' : sec === 'tabelline' ? '✖️' : sec === 'scomponi' ? '🧱' : sec === 'nomi' ? '📝' : sec === 'english' ? '🇬🇧' : sec === 'primapoi' ? '🔄' : sec === 'stelline' ? '⭐' : sec === 'doppie' ? '✏️' : sec === 'confronta' ? '🐸' : sec === 'contrari' ? '↔️' : sec === 'precsucc' ? '🚂' : sec === 'diario' ? '📚' : sec === 'capisco' ? '🔎' : sec === 'giochi' ? '🎲' : sec === 'piano' ? '📋' : sec === 'poesia' ? '🎭' : sec === 'hoha' ? '✊' : sec === 'femminile' ? '👩‍⚕️' : sec === 'serve' ? '🔧' : sec === 'piugrande' ? '🏆' : sec === 'glr' ? '🖼️' : sec === 'domande' ? '❓' : sec === 'amici' ? '🤝' : sec === 'chi' ? '👤' : sec === 'figli' ? '👨‍👧' : '🔤'}
+            {sec === 'zaino' ? '🎒' : sec === 'routine' ? '🌅' : sec === 'agenda' ? '📅' : sec === 'emozioni' ? '💗' : sec === 'storie' ? '📖' : sec === 'numeri' ? '🔢' : sec === 'tabelline' ? '✖️' : sec === 'scomponi' ? '🧱' : sec === 'nomi' ? '📝' : sec === 'english' ? '🇬🇧' : sec === 'primapoi' ? '🔄' : sec === 'stelline' ? '⭐' : sec === 'doppie' ? '✏️' : sec === 'confronta' ? '🐸' : sec === 'contrari' ? '↔️' : sec === 'precsucc' ? '🚂' : sec === 'diario' ? '📚' : sec === 'capisco' ? '🔎' : sec === 'giochi' ? '🎲' : sec === 'piano' ? '📋' : sec === 'poesia' ? '🎭' : sec === 'hoha' ? '✊' : sec === 'femminile' ? '👩‍⚕️' : sec === 'serve' ? '🔧' : sec === 'piugrande' ? '🏆' : sec === 'glr' ? '🖼️' : sec === 'domande' ? '❓' : sec === 'amici' ? '🤝' : sec === 'chi' ? '👤' : sec === 'prep' ? '🔗' : sec === 'mie' ? '📷' : sec === 'lettere' ? '🔤' : sec === 'cuccioli' ? '🐣' : sec === 'figli' ? '👨‍👧' : '🔤'}
           </button>
         ))}
       </div>
@@ -530,6 +535,8 @@ export default function ParentView({ schedule, routineItems, agendaItems, emotio
         <>
           <div className={s.emotionsHint}>Gli aiuti di &quot;Le doppie&quot;: quando il bambino diventa più sicuro, toglili uno alla volta.</div>
           <DoublesSettingsPanel />
+          <div className={s.emotionsHint}>🎈 I palloncini delle doppie</div>
+          <PalloncinoSettingsPanel />
         </>
       )}
 
@@ -559,6 +566,10 @@ export default function ParentView({ schedule, routineItems, agendaItems, emotio
 
       {/* ── SOLO «CHI?»: stato, livelli, indicazioni e sedute ── */}
       {section === 'chi' && <ChiSettingsPanel />}
+      {section === 'prep' && <PrepSettingsPanel />}
+      {section === 'mie' && <MieSettingsPanel />}
+      {section === 'lettere' && <LettereSettingsPanel />}
+      {section === 'cuccioli' && <CuccioliSettingsPanel />}
 
       {/* ── GLI AMICI DEL 10: livelli aperti e aiuti ── */}
       {section === 'amici' && <AmiciSettingsPanel />}

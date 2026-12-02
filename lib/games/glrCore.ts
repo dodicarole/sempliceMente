@@ -317,7 +317,7 @@ const SCENES2={
  'nonna-fiori':()=>garden()+flowers(250,236)+kid('nonna',150,246,.8,{hands:[[-30,-80],[46,-116]]})+'<g transform="rotate(30 196 158)">'+can(196,158)+'</g>'+drops(232,262,170,210,5),
  'marco-latte':()=>atTable('marco',milkGlass),
  'amina-libro':()=>rm()+sofa(120,214,'#748FFC')+kid('amina',196,214,.78,{pose:'slide',hands:[[-24,-62],[24,-62]]})+bookOpen(196,176),
- 'gatto-pesce':()=>kitchen()+T(160,196,'🐈',64)+plate(240,232,T(240,222,'🐟',38))+'<path d="M196 190 q10 -6 20 0" stroke="#F08C00" stroke-width="3" fill="none"/>',
+ 'gatto-pesce':()=>kitchen()+catEating(160,236,1.2,fishBits)+gnam(250,140),
  'elio-palla':()=>park()+tree(330)+kid('elio',170,246,.8,{pose:'run'})+ball(214,236)+'<path d="M238 230 h18 M240 240 h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
  'zoe-casa':()=>rm()+tableK(110,180)+kid('zoe',160,246,.78,{hands:[[-26,-66],[38,-84]]})+R(196,166,70,12,'#fff',2)+'<path d="M212 176 v-8 l10 -7 l10 7 v8 Z" fill="none" stroke="#E03131" stroke-width="2"/>'+L(190,182,198,166,'#F08C00',4),
  'bimbo-scuola':()=>park()+school(300)+kid('bimbo',140,246,.78,{pose:'run'})+R(108,140,22,30,'#7048E8',6)+'<path d="M180 190 h30 l-8 -8 M210 190 l-8 8" stroke="#1F2147" stroke-width="4" fill="none" stroke-linecap="round"/>',
@@ -411,6 +411,24 @@ const fan=(x,y)=>L(x,y,x,y+80,'#495057',5)+C(x,y,32,'#E9ECEF')+'<path d="M'+x+' 
 const cakeC=(x,y,n)=>R(x-46,y-36,92,36,'#F783AC',6)+R(x-46,y-40,92,10,'#FFF0F6',4)+Array.from({length:n},(_,i)=>{ const cx=x-36+i*(72/(n-1||1)); return R(cx-2,y-58,5,18,'#4DABF7')+'<path d="M'+(cx+0.5)+' '+(y-70)+' q-5 6 0 10 q5 -4 0 -10 Z" fill="#FFA94D"/>'; }).join('');
 const light3=(x,y)=>R(x-22,y-110,44,110,'#343A40',8)+C(x,y-90,14,'#E03131')+C(x,y-56,14,'#FFD43B')+C(x,y-22,14,'#2F9E44')+R(x-4,y,8,60,'#495057');
 /* un cane disegnato di lato, con le quattro zampe ben visibili */
+/* un gatto disegnato, a quattro zampe, con la testa giù nella ciotola: si vede che sta mangiando (o bevendo) */
+const catEating=(x,y,s,food)=>{ const c='#F59F00', d='#D9480F', P=(a,b)=>(x+a*s).toFixed(1)+' '+(y+b*s).toFixed(1);
+  let g='';
+  g+='<path d="M'+P(-70,-56)+' Q'+P(-120,-80)+' '+P(-104,-118)+'" stroke="'+c+'" stroke-width="'+(12*s)+'" fill="none" stroke-linecap="round"/>';
+  [-52,-30,10,30].forEach((a,i)=>{ g+='<rect x="'+(x+(a-6)*s)+'" y="'+(y-42*s)+'" width="'+(13*s)+'" height="'+(42*s)+'" rx="'+(6*s)+'" fill="'+(i%2?d:c)+'"/>'; });
+  g+='<ellipse cx="'+(x-12*s)+'" cy="'+(y-50*s)+'" rx="'+(62*s)+'" ry="'+(24*s)+'" fill="'+c+'"/>';
+  g+='<path d="M'+P(-40,-70)+' l'+(8*s)+' '+(16*s)+' M'+P(-20,-72)+' l'+(8*s)+' '+(18*s)+' M'+P(0,-72)+' l'+(8*s)+' '+(18*s)+'" stroke="'+d+'" stroke-width="'+(5*s)+'" stroke-linecap="round"/>';
+  // la testa giù, dentro la ciotola
+  g+='<circle cx="'+(x+52*s)+'" cy="'+(y-30*s)+'" r="'+(24*s)+'" fill="'+c+'"/>';
+  g+='<path d="M'+P(34,-46)+' L'+P(38,-70)+' L'+P(52,-52)+' Z M'+P(56,-52)+' L'+P(70,-68)+' L'+P(74,-44)+' Z" fill="'+c+'"/>';
+  g+='<path d="M'+P(42,-34)+' q'+(5*s)+' '+(5*s)+' '+(10*s)+' 0 M'+P(58,-34)+' q'+(5*s)+' '+(5*s)+' '+(10*s)+' 0" stroke="#1F2147" stroke-width="'+(3*s)+'" fill="none" stroke-linecap="round"/>';
+  // la ciotola davanti alla bocca, con il cibo
+  g+='<path d="M'+P(30,-6)+' h'+(64*s)+' l'+(-8*s)+' '+(20*s)+' h'+(-48*s)+' Z" fill="#4DABF7" transform="translate(0 '+(-14*s)+')"/>';
+  g+=food(x+66*s,y-20*s+12);
+  return g; };
+const fishBits=(cx,y)=>'<g transform="translate('+(cx+14)+' '+(y-22)+') scale(1.8)"><path d="M-12 0 q10 -10 22 0 q-10 10 -22 0 Z M10 0 l9 -7 v14 Z" fill="#74C0FC" stroke="#1C7ED6" stroke-width="1.6"/><circle cx="-6" cy="-1.5" r="1.6" fill="#1F2147"/></g>';
+const milkBits=(cx,y)=>'<ellipse cx="'+cx+'" cy="'+(y-16)+'" rx="30" ry="6" fill="#fff" stroke="#DEE2E6" stroke-width="2"/>';
+const gnam=(x,y)=>'<text x="'+x+'" y="'+y+'" font-size="22" font-weight="900" fill="#E8590C" font-family="system-ui">gnam!</text>';
 const dogDrawn=(x,y,s)=>{ const c='#C0743A', d='#8B4513', P=(a,b)=>(x+a*s).toFixed(1)+' '+(y+b*s).toFixed(1);
   return [-44,-22,22,44].map(a=>'<rect x="'+(x+(a-6)*s)+'" y="'+(y-46*s)+'" width="'+(12*s)+'" height="'+(46*s)+'" rx="'+(5*s)+'" fill="'+(Math.abs(a)===22?d:c)+'"/>').join('')+
     '<ellipse cx="'+x+'" cy="'+(y-56*s)+'" rx="'+(62*s)+'" ry="'+(24*s)+'" fill="'+c+'"/>'+'<path d="M'+P(-58,-60)+' Q'+P(-84,-86)+' '+P(-76,-98)+'" stroke="'+c+'" stroke-width="'+(9*s)+'" fill="none" stroke-linecap="round"/>'+
@@ -418,7 +436,7 @@ const dogDrawn=(x,y,s)=>{ const c='#C0743A', d='#8B4513', P=(a,b)=>(x+a*s).toFix
     '<circle cx="'+(x+94*s)+'" cy="'+(y-82*s)+'" r="'+(4*s)+'" fill="#1F2147"/>'+'<circle cx="'+(x+70*s)+'" cy="'+(y-90*s)+'" r="'+(3.5*s)+'" fill="#1F2147"/>'; };
 const S2={
  // 👤 chi
- 'gatto-latte':()=>kitchen()+T(170,200,'🐈',64)+'<ellipse cx="236" cy="232" rx="28" ry="8" fill="#fff" stroke="#ADB5BD" stroke-width="2"/>'+'<path d="M200 198 q12 8 22 26" stroke="#F06595" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ 'gatto-latte':()=>kitchen()+catEating(160,236,1.2,milkBits)+'<text x="250" y="140" font-size="22" font-weight="900" fill="#1C7ED6" font-family="system-ui">slurp!</text>',
  'nonno-giornale':()=>rm()+sofa(120,220,'#A9E34B')+fig('nonno',196,220,.85,{pose:'slide',hands:[[-26,-66],[26,-66]]})+R(150,128,92,62,'#F8F9FA',3)+[0,1,2,3].map(i=>L(160,140+i*12,232,140+i*12,'#ADB5BD',3)).join(''),
  'nico-chitarra':()=>park()+tree(320)+fig('nico',190,246,.9,{hands:[[-30,-96],[22,-80]]})+'<g transform="rotate(-35 190 160)">'+'<ellipse cx="190" cy="176" rx="26" ry="30" fill="#E8A400"/>'+C(190,172,8,'#5C3B1E')+R(186,96,8,64,'#8B5A2B')+'</g>'+notes(250,90),
  'mamma-panni':()=>garden()+clothes()+fig('mamma',200,246,.9,{pose:'up'})+'<path d="M160 72 h40 v34 h-40 Z" fill="#FFD43B"/>',

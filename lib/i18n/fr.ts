@@ -407,6 +407,9 @@ export const fr: Dict = {
     note: 'Touche une case pour l’écouter. Les bulles avec des pointillés sont les pensées : personne ne les entend, mais elles disent ce que ressent le personnage.',
   },
 
+  lettere: { title: 'Des lettres aux chiffres', sub: '« trois cent quarante-sept » → 347' },
+  cuccioli: { title: 'Mamans et petits', sub: 'la vache et le veau, la poule et le poussin…' },
+  femTitle: { title: 'Le féminin', sub: 'Le chanteur → la chanteuse' },
   coach: {
     games: { confronta: 'Plus grand, plus petit, égal', precsucc: 'Précédent et suivant' },
     what: {
@@ -486,7 +489,7 @@ export const fr: Dict = {
       quizLab: '🧠 Le quiz de révision (facultatif) : des questions sur la leçon, à la fin de la lecture', quizAdd: '＋ Ajouter une question au quiz', quizQ: n => `Question ${n} du quiz`, quizBad: n => `Quiz, question ${n} : il faut la question, une réponse ✅ juste et une ❌ fausse.`,
       pasteBtn: '📥 Coller une leçon', pasteHint: 'Collez ici la leçon copiée depuis « Nouvelle leçon depuis la photo » (bouton 📋 Copier pour l’app). Le brouillon s’ouvre : vérifiez-le et enregistrez.', pastePh: 'Collez ici…', pasteGo: 'Ouvrir le brouillon', pasteOk: 'Leçon collée : vérifiez le brouillon et enregistrez.', pasteBad: 'Je n’arrive pas à lire ce que vous avez collé : copiez-le de nouveau depuis le prototype.',
       textLab: 'Le texte', textPh: 'Collez ou écrivez ici le texte. Chaque paragraphe devient un ou plusieurs morceaux.', split: '✂️ Découper en morceaux',
-      partsLab: 'Les morceaux', partN: n => `Morceau ${n}`, partPh: 'Le texte de ce morceau',
+      partsLab: 'Les morceaux', partN: n => `Morceau ${n}`, partPh: 'Le texte de ce morceau', picPh: '🖼️ L’image (emoji) : ⛰️❄️',
       addQ: '＋ Ajouter une question', removeQ: 'Enlever la question', qTypeLab: `Quel type de question${nb}?`, qText: 'La question', qTextPh: 'Par exemple : Qui trouve le hérisson ?',
       right: '✅ La bonne réponse', rightMore: '✅ Une autre bonne réponse', addRight: '＋ Une autre bonne réponse',
       answersLab: 'Les réponses (touchez ✅ / ❌ pour dire si elle est juste ou fausse)', answerPh: 'Écrivez une réponse', isRight: '✅ Juste', isWrong: '❌ Fausse', addAnswer: '＋ Ajouter une réponse',
@@ -685,6 +688,10 @@ export const fr: Dict = {
     domande: `Chaque question cherche quelque chose de différent${nb}!`,
     amici: `Deux nombres amis font 10 ensemble${nb}!`,
     chi: `«${nb}Qui${nb}?${nb}» cherche une personne ou un animal${nb}!`,
+    prep: `Les petits mots qui relient les autres${nb}!`,
+    mie: `Regarde bien la photo, puis écoute la question${nb}!`,
+    lettere: `Un morceau du mot, une maison. Et quand on ne dit rien, c’est un zéro${nb}!`,
+    cuccioli: `Chaque maman a son petit${nb}!`,
     capisco: `On lit un petit morceau à la fois. Si tu ne connais pas une réponse, on la cherche ensemble dans le texte${nb}!`,
     precsucc: `Le train avance toujours${nb}: le wagon d’avant, c’est le précédent, celui d’après, c’est le suivant${nb}!`,
   },

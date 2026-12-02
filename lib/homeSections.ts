@@ -7,7 +7,7 @@ import type { ChildGender } from '@/lib/praise'
 
 export const SECTION_IDS = [
   'zaino', 'routine', 'agenda', 'diario', 'primapoi', 'emotions', 'calma', 'timer', 'stelline', 'storie',
-  'numeri', 'confronta', 'piugrande', 'amici', 'precsucc', 'tabelline', 'scomponi', 'orologio', 'soldi', 'contrari', 'capisco', 'glr', 'chi', 'cosafa', 'domande', 'sillabe', 'doppie', 'hoha', 'femminile', 'serve', 'nomi', 'english', 'giochi', 'poesia',
+  'numeri', 'confronta', 'piugrande', 'amici', 'lettere', 'precsucc', 'tabelline', 'scomponi', 'orologio', 'soldi', 'contrari', 'capisco', 'glr', 'mie', 'chi', 'cosafa', 'domande', 'sillabe', 'doppie', 'hoha', 'femminile', 'prep', 'serve', 'cuccioli', 'nomi', 'english', 'giochi', 'poesia',
 ] as const
 export type SectionId = typeof SECTION_IDS[number]
 
@@ -32,6 +32,7 @@ export function homeSections(t: Dict, gender: ChildGender): { daily: HomeCard[];
       { id: 'confronta', e: '🐸', c: '#2F9E44', title: t.compare.title, sub: t.compare.homeSub },
       { id: 'piugrande', e: '🏆', c: '#F08C00', title: 'Il più grande, il più piccolo', sub: 'Tra tanti numeri, chi vince?', it: true },
       { id: 'amici', e: '🤝', c: '#E8590C', title: 'Gli amici del 10', sub: '…e poi del 100 e del 1000', it: true },
+      { id: 'lettere', e: '🔢', c: '#2F9E44', title: t.lettere.title, sub: t.lettere.sub },
       { id: 'precsucc', e: '🚂', c: '#0C8599', title: t.prevNext.title, sub: t.prevNext.homeSub },
       { id: 'tabelline', e: '✖️', c: '#7048E8', title: t.home.tablesTitle, sub: t.home.tablesSub },
       { id: 'scomponi', e: '🧱', c: '#2F9E44', title: t.split.title, sub: t.split.homeSub },
@@ -40,14 +41,17 @@ export function homeSections(t: Dict, gender: ChildGender): { daily: HomeCard[];
       { id: 'contrari', e: '↔️', c: '#C2255C', title: t.opposites.title, sub: t.opposites.homeSub },
       { id: 'capisco', e: '🔎', c: '#0B7285', title: t.readUnd.title, sub: t.readUnd.homeSub },
       { id: 'glr', e: '🖼️', c: '#1C7ED6', title: 'Guarda, leggi, rispondi', sub: 'Chi? Cosa? Dove? Una domanda alla volta', it: true },
+      { id: 'mie', e: '📷', c: '#E8590C', title: 'Le mie domande', sub: 'Le immagini e le domande scelte per te', it: true },
       { id: 'chi', e: '👤', c: '#1C7ED6', title: 'Solo «Chi?»', sub: 'Chi fa l’azione? Una persona o un animale', it: true },
       { id: 'cosafa', e: '🎬', c: '#7048E8', title: 'Solo «Cosa fa?»', sub: 'Osserva la scena e trova l’azione', it: true },
       { id: 'domande', e: '❓', c: '#7048E8', title: 'Cosa mi chiede la domanda?', sub: 'Chi, cosa, dove, quando…', it: true },
       { id: 'sillabe', e: '🔤', c: '#E03131', title: 'Le sillabe', sub: 'Unisci le sillabe per leggere', it: true },
       { id: 'doppie', e: '✏️', c: '#F08C00', title: 'Le doppie', sub: 'Una lettera o due?', it: true },
       { id: 'hoha', e: '✊', c: '#E8590C', title: 'Ho o o? Ha o a?', sub: 'La H che non si sente', it: true },
-      { id: 'femminile', e: '👩‍⚕️', c: '#C2255C', title: 'Il femminile', sub: 'Dottore → dottoressa', it: true },
+      { id: 'femminile', e: '👩‍⚕️', c: '#C2255C', title: t.femTitle.title, sub: t.femTitle.sub },
+      { id: 'prep', e: '🔗', c: '#0B7285', title: 'Le preposizioni', sub: 'di, a, da, in, con, su, per, tra, fra', it: true },
       { id: 'serve', e: '🔧', c: '#0B7285', title: t.serve.title, sub: t.serve.homeSub },
+      { id: 'cuccioli', e: '🐣', c: '#F08C00', title: t.cuccioli.title, sub: t.cuccioli.sub },
       { id: 'nomi', e: '📝', c: '#7048E8', title: 'Classifica i nomi', sub: 'Persona, animale o cosa?', it: true },
       { id: 'giochi', e: '🎲', c: '#E8590C', title: t.games.title, sub: t.games.homeSub },
       { id: 'poesia', e: '🎭', c: '#C2255C', title: 'Imparo la poesia', sub: 'Un verso alla volta, finché la sai a memoria', it: true },

@@ -8,7 +8,7 @@ import type { RStory, QType } from './readStories'
 export interface ReadQuestion { t: QType; text: string; right: string; more?: string[]; wrong: string[]; ans: number; order?: string[] }
 /** una domanda del quiz di ripasso: la giusta, le altre giuste (facoltative) e le sbagliate */
 export interface QuizQuestion { q: string; right: string; more?: string[]; wrong: string[] }
-export interface ReadContent { words: [string, string][]; parts: { text: string[]; q: ReadQuestion | null }[]; seq: string[]; quiz?: QuizQuestion[] }
+export interface ReadContent { words: [string, string][]; parts: { text: string[]; q: ReadQuestion | null; pic?: string; img?: string }[]; seq: string[]; quiz?: QuizQuestion[] }
 export interface ReadTextRow { id: string; title: string; cover: string; content: ReadContent; child_id: string | null }
 export const COVERS = ['📖', '📚', '🐶', '🐱', '🌳', '🚀', '🏰', '🐟', '🌍', '🍎', '⭐', '🦁']
 const QTYPES: QType[] = ['chi', 'cosa', 'quanti', 'dove', 'quando', 'perche']
@@ -40,7 +40,8 @@ export function cleanReadContent(raw: unknown): ReadContent {
       ans: Math.max(0, Math.min(text.length - 1, Number(p.q.ans) || 0)),
       order: (Array.isArray(p.q.order) ? p.q.order : []).map(x => str(x, 120)).filter(Boolean).slice(0, 20),
     } : null
-    return { text, q: q && q.wrong.length ? q : null }
+    const pic = str(p?.pic, 24), img = str(p?.img, 500)
+    return { text, q: q && q.wrong.length ? q : null, ...(pic ? { pic } : {}), ...(/^https:\/\//.test(img) ? { img } : {}) }
   }).filter(p => p.text.length)
   const words = (Array.isArray(c.words) ? c.words : []).map(w => [str(w?.[0], 40), str(w?.[1], 200)] as [string, string]).filter(w => w[0]).slice(0, 8)
   const seq = (Array.isArray(c.seq) ? c.seq : []).map(x => str(x, 120)).filter(Boolean).slice(0, 4)
@@ -59,7 +60,7 @@ export function toStory(r: ReadTextRow): RStory {
     id: r.id, cover: r.cover || '📖', title: r.title, guess: '', school: true,
     words: c.words.map(([w, d]) => ['📌', w, d]),
     parts: c.parts.map(p => ({
-      scene: '', text: p.text,
+      scene: p.pic ?? '', img: p.img, text: p.text,
       q: p.q ? { t: p.q.t, text: p.q.text, ans: p.q.ans, opts: [{ e: '', text: p.q.right, ok: true }, ...(p.q.more ?? []).map(w => ({ e: '', text: w, ok: true })), ...p.q.wrong.map(w => ({ e: '', text: w }))] } : null,
     })),
     seq: c.seq.length >= 2 ? c.seq.map((s, i) => [String(i + 1), s] as [string, string]) : [],

@@ -405,6 +405,9 @@ export const it = {
     note: 'Tocca una vignetta per sentirla leggere. Le nuvolette con il bordo a puntini sono i pensieri: nessuno li sente, ma ci dicono come si sente il personaggio.',
   },
 
+  lettere: { title: 'Dalle lettere alle cifre', sub: '«trecentoquarantasette» → 347' },
+  cuccioli: { title: 'Mamme e cuccioli', sub: 'la mucca e il vitello, la gallina e il pulcino…' },
+  femTitle: { title: 'Il femminile', sub: 'Dottore → dottoressa' },
   coach: {
     games: { confronta: 'Maggiore, minore, uguale', precsucc: 'Precedente e successivo' } as Record<string, string>,
     what: {
@@ -484,7 +487,7 @@ export const it = {
       quizLab: '🧠 Il quiz di ripasso (facoltativo): domande sulla lezione, alla fine della lettura', quizAdd: '＋ Aggiungi una domanda del quiz', quizQ: (n: number): string => `Domanda ${n} del quiz`, quizBad: (n: number): string => `Quiz, domanda ${n}: servono la domanda, una risposta ✅ giusta e una ❌ sbagliata.`,
       pasteBtn: '📥 Incolla una lezione', pasteHint: 'Incolla qui la lezione copiata da “Nuova lezione dalla foto” (bottone 📋 Copia per l’app). Si apre la bozza: controllala e salvala.', pastePh: 'Incolla qui…', pasteGo: 'Apri la bozza', pasteOk: 'Lezione incollata: controlla la bozza e salva.', pasteBad: 'Non riesco a leggere quello che hai incollato: copialo di nuovo dal prototipo.',
       textLab: 'Il testo', textPh: 'Incolla o scrivi qui il testo. Ogni capoverso diventa uno o più pezzetti.', split: '✂️ Dividi in pezzetti',
-      partsLab: 'I pezzetti', partN: (n: number): string => `Pezzetto ${n}`, partPh: 'Il testo di questo pezzetto',
+      partsLab: 'I pezzetti', partN: (n: number): string => `Pezzetto ${n}`, partPh: 'Il testo di questo pezzetto', picPh: '🖼️ L’immagine (emoji): ⛰️❄️',
       addQ: '＋ Aggiungi una domanda', removeQ: 'Togli la domanda', qTypeLab: 'Che tipo di domanda?', qText: 'La domanda', qTextPh: 'Per esempio: Chi trova il riccio?',
       right: '✅ La risposta giusta', rightMore: '✅ Un’altra risposta giusta', addRight: '＋ Un’altra risposta giusta',
       answersLab: 'Le risposte (tocca ✅ / ❌ per dire se è giusta o sbagliata)', answerPh: 'Scrivi una risposta', isRight: '✅ Giusta', isWrong: '❌ Sbagliata', addAnswer: '＋ Aggiungi una risposta',
@@ -682,6 +685,10 @@ export const it = {
     domande: 'Ogni domanda cerca una cosa diversa: chi una persona, dove un posto…',
     amici: 'Due numeri amici fanno 10 insieme. Con le dita è facilissimo!',
     chi: '«Chi?» cerca sempre una persona o un animale: guarda chi fa l’azione!',
+    prep: 'Le preposizioni sono parole piccole che legano le altre: in, su, con…',
+    mie: 'Guarda bene la foto, poi ascolta la domanda!',
+    lettere: 'Un pezzo della parola, una casetta. E dove non si dice niente, c’è lo zero!',
+    cuccioli: 'Ogni mamma ha il suo cucciolo: la mamma è grande, il cucciolo è piccolo!',
     capisco: 'Leggiamo un pezzetto alla volta. Se una risposta non la sai, la cerchiamo insieme nel testo!',
     precsucc: 'Il treno va sempre avanti: il vagone prima è il precedente, quello dopo è il successivo!',
   },

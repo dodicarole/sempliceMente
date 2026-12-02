@@ -6,11 +6,12 @@ import { pickCelebration, type Celebration } from '@/lib/fun'
 import { PAIRS, BANK, LETTERS, ROUNDS, DOUBLES_DEFAULTS, loadDoublesSettings, saveDoublesSettings, type DWord, type FillWord, type DoublesSettings } from '@/lib/doublesData'
 import { useSpeech, hush, wait } from '@/hooks/useSpeech'
 import SectionTitle from './SectionTitle'
+import PalloncinoGame from './PalloncinoGame'
 import Tedo from './Tedo'
 import s from './Doubles.module.css'
 import p from './NumbersSettingsPanel.module.css'
 
-type Tab = 'learn' | 'pairs' | 'fill'
+type Tab = 'learn' | 'pairs' | 'fill' | 'balloon'
 const rnd = (n: number) => Math.floor(Math.random() * n)
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); [b[i], b[j]] = [b[j], b[i]] } return b }
 function wiggle(el: HTMLElement) { el.classList.remove(s.wrong); void el.offsetWidth; el.classList.add(s.wrong) }
@@ -51,8 +52,10 @@ export default function DoublesView({ onBack, allowSettings = false }: { onBack:
         <button className={s.tab} aria-current={tab === 'learn'} onClick={() => go('learn')}>👀 Scopri</button>
         <button className={s.tab} aria-current={tab === 'pairs'} onClick={() => go('pairs')}>👂 Ascolta e scegli</button>
         <button className={s.tab} aria-current={tab === 'fill'} onClick={() => go('fill')}>✏️ Completa</button>
+        <button className={s.tab} aria-current={tab === 'balloon'} onClick={() => go('balloon')}>🎈 Palloncini</button>
       </nav>
-      {st && (
+      {tab === 'balloon' && <PalloncinoGame key={run} allowSettings={allowSettings} />}
+      {st && tab !== 'balloon' && (
         <section className={s.card}>
           {tab === 'learn' ? <Learn st={st} /> : tab === 'pairs' ? <Pairs key={run} st={st} onAgain={() => go('pairs')} /> : <Fill key={run} st={st} />}
           {allowSettings && <DoublesSettingsPanel onChange={n => { setSt(n); setRun(r => r + 1) }} />}

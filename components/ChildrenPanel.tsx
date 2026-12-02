@@ -4,7 +4,8 @@ import Image from 'next/image'
 import { useT } from '@/lib/i18n'
 import { useChildren, AVATARS, type Child } from '@/lib/children'
 import type { ChildGender } from '@/lib/praise'
-import { homeSections, type SectionId } from '@/lib/homeSections'
+import { FOLDERS, FOLDER_TXT, sectionsForStep, type Folder } from '@/lib/homeFolders'
+import { homeSections, type SectionId, type HomeCard } from '@/lib/homeSections'
 import { ShareChild, JoinChild } from './ShareChild'
 import s from './NumbersSettingsPanel.module.css'
 import c from './ChildPicker.module.css'
@@ -125,34 +126,56 @@ export default function ChildrenPanel() {
   )
 }
 
-/** Le sezioni che vede questo figlio: acceso = visibile nella sua home, spento = nascosto */
+/** Le sezioni che vede questo figlio, divise nelle cartelle della home. Per ogni cartella si sceglie a che punto è
+ *  (🌱 🌿 🌳: le competenze, non l'età): si accendono le sezioni adatte e, per quelle che non servirebbero più,
+ *  si chiede prima di nasconderle. Il punto non cambia mai le impostazioni delle sezioni. */
 function SectionsPicker({ hidden, gender, onChange }: { hidden: SectionId[]; gender: ChildGender; onChange: (h: SectionId[]) => void }) {
   const { t, lang } = useT()
   const { daily, learn } = homeSections(t, gender)
+  const all = [...daily, ...learn].filter(x => !x.it || lang === 'it')
+  const T = FOLDER_TXT[lang === 'fr' ? 'fr' : 'it']
   const toggle = (id: SectionId) => onChange(hidden.includes(id) ? hidden.filter(x => x !== id) : [...hidden, id])
-  const group = (title: string, list: typeof daily) => (
-    <>
-      <span className={s.label} style={{ fontSize: 13 }}>{title}</span>
-      <div className={s.chips}>
-        {list.filter(x => !x.it || lang === 'it').map(x => (
-          <button key={x.id} className={s.chip} aria-pressed={!hidden.includes(x.id)} onClick={() => toggle(x.id)}
-            style={hidden.includes(x.id) ? { opacity: 0.55, textDecoration: 'line-through' } : undefined}>
-            {x.e} {x.title}
-          </button>
-        ))}
-      </div>
-    </>
-  )
+  const setStep = (f: Folder, step: number) => {
+    const want = sectionsForStep(f, step).filter(id => all.some(x => x.id === id))
+    let h = hidden.filter(id => !want.includes(id))                        // le sezioni adatte si accendono
+    const extra = f.ids.filter(id => all.some(x => x.id === id) && !want.includes(id) && !hidden.includes(id))
+    if (extra.length) {
+      const names = extra.map(id => all.find(x => x.id === id)?.title ?? id).join(', ')
+      const q = lang === 'fr' ? `Masquer aussi : ${names} ?` : `Vuoi nascondere anche: ${names}?`
+      if (confirm(q)) h = [...h, ...extra]                                  // solo se il genitore dice di sì
+    }
+    onChange(h)
+  }
   return (
     <div className={s.group}>
       <span className={s.label}>{t.children.sections}</span>
-      <span className={s.label} style={{ fontWeight: 600, fontSize: 13 }}>{t.children.sectionsHint}</span>
-      {/* scorciatoia: riaccendere tutte le sezioni in un colpo */}
+      <span className={s.label} style={{ fontWeight: 600, fontSize: 13 }}>{lang === 'fr' ? 'Ce n’est pas l’âge qui compte, mais où en est l’enfant dans chaque domaine. Les réglages de chaque section ne changent pas.' : 'Non conta l’età, ma a che punto è il bambino in ogni area. Le impostazioni delle sezioni non cambiano.'}</span>
       <div className={s.chips}>
         <button className={s.chip} disabled={hidden.length === 0} onClick={() => onChange([])}>👁️ {t.children.showAll}</button>
       </div>
-      {group(t.daily.groupDaily, daily)}
-      {group(t.daily.groupLearn, learn)}
+      {FOLDERS.map(f => {
+        const list = f.ids.map(id => all.find(x => x.id === id)).filter((x): x is HomeCard => !!x)
+        if (!list.length) return null
+        const on = list.filter(x => !hidden.includes(x.id)).length
+        return (
+          <div key={f.id} style={{ border: '2px solid #D6DBF2', borderRadius: 16, padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={{ fontSize: 15, fontWeight: 900, color: f.c }}>{f.e} {T.name[f.id]} <span style={{ color: 'var(--text-soft)', fontWeight: 700 }}>· {on} / {list.length}</span></span>
+            {f.id !== 'giornata' && (
+              <div className={s.chips}>
+                {T.step.map((lab, k) => <button key={k} className={s.chip} onClick={() => setStep(f, k + 1)}>{lab}<small style={{ display: 'block', fontWeight: 700, opacity: 0.8 }}>{T.steps[f.id][k]}</small></button>)}
+              </div>
+            )}
+            <div className={s.chips}>
+              {list.map(x => (
+                <button key={x.id} className={s.chip} aria-pressed={!hidden.includes(x.id)} onClick={() => toggle(x.id)}
+                  style={hidden.includes(x.id) ? { opacity: 0.55, textDecoration: 'line-through' } : undefined}>
+                  {x.e} {x.title}
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }

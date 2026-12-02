@@ -35,6 +35,12 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
     if (allowSettings) return
     fetch('/api/read-texts').then(r => (r.ok ? r.json() : { items: [] })).then(j => {
       const list = (j.items as ReadTextRow[] ?? []).map(toStory); setSchool(list)
+      // le foto dei pezzetti: si chiedono i link firmati (validi qualche ora) e si mettono al loro posto
+      const urls = [...new Set(list.flatMap(x => x.parts.map(p => p.img).filter((u): u is string => !!u)))]
+      if (urls.length) fetch('/api/qphotos?u=' + encodeURIComponent(JSON.stringify(urls))).then(r => (r.ok ? r.json() : { map: {} })).then(m => {
+        const map = (m.map ?? {}) as Record<string, string>
+        setSchool(cur => cur.map(x => ({ ...x, parts: x.parts.map(p => (p.img ? { ...p, img: map[p.img] ?? '' } : p)) })))
+      }).catch(() => {})
       const a = takeOpenHint('capisco'); const f = a && list.find(x => x.id === a.item); if (f) setStory(f)    // dal piano di lavoro: il testo della scadenza
     }).catch(() => {})
   }, [allowSettings])
@@ -163,6 +169,7 @@ function Part({ story, index, st, onNext }: { story: RStory; index: number; st: 
   }
   return (
     <>
+      {part.img && part.img.includes('/sign/') ? <img src={part.img} alt="" style={{ width: '100%', maxHeight: 280, objectFit: 'contain', borderRadius: 20, background: 'var(--ground)' }} /> : null}
       {part.scene && <div className={s.scene}>{part.scene}</div>}
       <div className={s.text}>
         {part.text.map((x, i) => (

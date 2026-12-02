@@ -128,8 +128,11 @@ export default function ReadTextsEditor() {
             <b>{E.partN(i + 1)}</b>
             <button style={chip(false)} onClick={() => setContent({ ...content, parts: content.parts.filter((_, j) => j !== i) })} aria-label={E.remove}>{E.remove}</button>
           </div>
+          <PartPhoto img={p.img} onChange={img => setPart(i, { ...p, img })} />
+          <input style={{ ...input, fontSize: 28 }} defaultValue={p.pic ?? ''} maxLength={24} placeholder={E.picPh} aria-label={E.picPh}
+            onBlur={e => setPart(i, { ...p, pic: e.target.value.trim() || undefined })} />
           <textarea key={p.text.join(' ')} style={{ ...input, minHeight: 80, resize: 'vertical', lineHeight: 1.5 }} defaultValue={p.text.join(' ')} placeholder={E.partPh}
-            onBlur={e => { const text = splitSentences(e.target.value); setPart(i, { text, q: p.q ? { ...p.q, ans: Math.min(p.q.ans, Math.max(0, text.length - 1)) } : null }) }} />
+            onBlur={e => { const text = splitSentences(e.target.value); setPart(i, { ...p, text, q: p.q ? { ...p.q, ans: Math.min(p.q.ans, Math.max(0, text.length - 1)) } : null }) }} />
           {!p.q ? (
             <button style={chip(false)} onClick={() => setPart(i, { ...p, q: { t: 'chi', text: '', right: '', wrong: ['', ''], ans: 0 } })}>{E.addQ}</button>
           ) : (
@@ -251,6 +254,36 @@ function QuizEditor({ q, n, onChange, onRemove }: { q: QuizQuestion; n: number; 
         </div>
       ))}
       {list.length < 8 && <button style={chip(false)} onClick={() => set([...list, { text: '', ok: false }])}>{E.addAnswer}</button>}
+    </div>
+  )
+}
+
+/** 📷 La foto di un pezzetto: rimpicciolita e caricata nello spazio privato della famiglia (come in «Le mie domande») */
+function PartPhoto({ img, onChange }: { img?: string; onChange: (u: string | undefined) => void }) {
+  const [preview, setPreview] = useState('')
+  const [busy, setBusy] = useState(false)
+  const pick = async (f?: File) => {
+    if (!f) return
+    setBusy(true)
+    try {
+      const bmp = await createImageBitmap(f), k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas')
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
+      const blob = await new Promise<Blob | null>(r => c.toBlob(r, 'image/jpeg', 0.85)); if (!blob) throw new Error('foto')
+      const fd = new FormData(); fd.append('file', new File([blob], 'foto.jpg', { type: 'image/jpeg' }))
+      const r = await fetch('/api/qphotos', { method: 'POST', body: fd }); if (!r.ok) throw new Error('upload')
+      const j = await r.json(); setPreview(j.signed); onChange(j.url)
+    } catch (_) { alert('La foto non si è caricata: controlla la connessione e riprova.') }
+    setBusy(false)
+  }
+  const lab: React.CSSProperties = { flex: 1, minHeight: 46, borderRadius: 12, border: '2px dashed #5468D8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: '#5468D8', cursor: 'pointer' }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      {preview ? <img src={preview} alt="" style={{ width: '100%', maxHeight: 200, objectFit: 'contain', borderRadius: 14 }} /> : img ? <span style={{ fontWeight: 800 }}>📷 Foto aggiunta ✓</span> : null}
+      <div style={{ display: 'flex', gap: 8 }}>
+        <label style={lab}>{busy ? '…' : '📷 Scatta'}<input type="file" accept="image/*" capture="environment" hidden onChange={e => pick(e.target.files?.[0])} /></label>
+        <label style={lab}>{busy ? '…' : '🖼️ Galleria'}<input type="file" accept="image/*" hidden onChange={e => pick(e.target.files?.[0])} /></label>
+        {img && <button type="button" onClick={() => { if (img) fetch('/api/qphotos?u=' + encodeURIComponent(img), { method: 'DELETE' }).catch(() => {}); setPreview(''); onChange(undefined) }} style={{ minWidth: 46, borderRadius: 12, border: '2px solid #D6DBF2', background: 'var(--card)', cursor: 'pointer' }} aria-label="Togli la foto">🗑️</button>}
+      </div>
     </div>
   )
 }

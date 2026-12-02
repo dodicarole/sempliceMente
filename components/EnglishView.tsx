@@ -13,6 +13,8 @@ import Buddy from './Buddy'
 import EnglishCan from './EnglishCan'
 import EnglishWeather from './EnglishWeather'
 import EnglishSpell from './EnglishSpell'
+import { EnglishNumbers } from './LettereView'
+import { EnglishBabies } from './CuccioliView'
 import { takeOpenHint } from '@/lib/deadlines'
 
 interface Props {
@@ -21,7 +23,7 @@ interface Props {
   allowSettings?: boolean
 }
 
-type Tab = 'learn' | 'find' | 'phrase' | 'can' | 'weather' | 'spell'
+type Tab = 'learn' | 'find' | 'phrase' | 'can' | 'weather' | 'spell' | 'num' | 'baby'
 const ROUNDS = 8
 const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 function shuffle<T>(arr: T[]): T[] {
@@ -248,7 +250,7 @@ export default function EnglishView({ onBack, allowSettings = false }: Props) {
       <Buddy spot="english" />
       {allowSettings && showPanel && <EnglishSettingsPanel onChange={next => { setSettings(next); restart() }} />}
 
-      {tab !== 'phrase' && tab !== 'can' && tab !== 'weather' && tab !== 'spell' && (
+      {tab !== 'phrase' && tab !== 'can' && tab !== 'weather' && tab !== 'spell' && tab !== 'num' && tab !== 'baby' && (
         <nav className={s.topics}>
           {TOPICS.map(tp => (
             <button key={tp.id} className={s.pill} aria-current={tp.id === topic} onClick={() => { setTopic(tp.id); restart() }}>
@@ -258,14 +260,14 @@ export default function EnglishView({ onBack, allowSettings = false }: Props) {
         </nav>
       )}
       <nav className={s.tabs}>
-        {(['learn', 'find', 'phrase', 'can', 'weather', 'spell'] as Tab[]).map(k => (
+        {(['learn', 'find', 'phrase', 'can', 'weather', 'spell', 'num', 'baby'] as Tab[]).map(k => (
           <button key={k} className={s.tab} aria-current={tab === k} onClick={() => { setTab(k); restart() }}>
-            {k === 'learn' ? t.english.tabLearn : k === 'find' ? t.english.tabFind : k === 'phrase' ? t.english.tabPhrase : k === 'can' ? '🇬🇧 Can / can’t' : k === 'weather' ? '🌦️ Weather' : '✍️ Spell it!'}
+            {k === 'learn' ? t.english.tabLearn : k === 'find' ? t.english.tabFind : k === 'phrase' ? t.english.tabPhrase : k === 'can' ? '🇬🇧 Can / can’t' : k === 'weather' ? '🌦️ Weather' : k === 'spell' ? '✍️ Spell it!' : k === 'num' ? '🔢 Numbers' : '🐣 Baby animals'}
           </button>
         ))}
       </nav>
 
-      {tab === 'spell' && ready ? <EnglishSpell settings={settings} /> : tab === 'weather' && ready ? <EnglishWeather settings={settings} /> : tab === 'can' && ready ? <EnglishCan settings={settings} /> : (
+      {tab === 'baby' && ready ? <EnglishBabies settings={settings} /> : tab === 'num' && ready ? <EnglishNumbers settings={settings} /> : tab === 'spell' && ready ? <EnglishSpell settings={settings} /> : tab === 'weather' && ready ? <EnglishWeather settings={settings} /> : tab === 'can' && ready ? <EnglishCan settings={settings} /> : (
       <section className={s.card} aria-live="polite">
         {!ready ? null : celeb ? (
           <>
