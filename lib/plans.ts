@@ -6,7 +6,7 @@
 import type { SectionId } from './homeSections'
 import { getForChild, setForChild } from './childStore'
 import { loadRecita, saveRecita, recitaStepFor } from './recita'
-import { loadDeadlines, scheduleDeadlines, type OpenHint } from './deadlines'
+import { loadDeadlines, scheduleDeadlines, isSpecial, type OpenHint } from './deadlines'
 
 /** auto: 'recita' = tappa aggiunta dall'app (la prova della recita), che il genitore può togliere o cambiare */
 export interface PlanStep { id: string; sec: SectionId; note: string; min: number; done: boolean; spent: number; auto?: 'recita' | 'scadenza'; dl?: string; open?: OpenHint }
@@ -62,7 +62,7 @@ function withDeadlines(p: Plans): Plans {
     const day = p.days[k] ?? (p.days[k] = { steps: [], note: '', mood: '' })
     for (const x of list) {
       const note = `📅 ${x.d.title} · ${x.lab}`, has = day.steps.find(s => s.auto === 'scadenza' && s.dl === x.d.id)
-      const open: OpenHint = { sec: x.d.sec, item: x.d.item, tab: x.tab }
+      const open: OpenHint | undefined = isSpecial(x.d.sec) ? { sec: x.d.sec, item: x.d.item, tab: x.tab } : undefined
       if (has) { if (!has.done) { has.note = note; has.open = open; has.min = x.d.min } }
       else day.steps.push({ id: `dl-${x.d.id}-${k}`, sec: x.d.sec as SectionId, note, min: x.d.min, done: false, spent: 0, auto: 'scadenza', dl: x.d.id, open })
     }
