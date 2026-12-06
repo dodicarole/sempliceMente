@@ -1,12 +1,17 @@
 /**
- * 📅 Le scadenze: una poesia, un testo di Leggo e capisco o una lista di English time da sapere entro un giorno.
+ * 📅 Le scadenze: una poesia, un testo di Leggo e capisco, una lista di English time, o il lavoro di qualsiasi altra sezione, da sapere entro un giorno.
  * L'app mette da sola una tappa al giorno nel piano di lavoro (lib/plans.ts), con un percorso diverso per ogni sezione,
  * rispettando i giorni scelti e un tetto di minuti al giorno (contando anche la prova della recita).
  * Salvate per figlio nella chiave "scadenze" (e nel database: vedi lib/childStore.ts).
  */
-export type DlSec = 'poesia' | 'capisco' | 'english'
+import type { SectionId } from './homeSections'
+/** le sezioni con un percorso su misura (poesia, testi, liste di parole); tutte le altre hanno il percorso a gradini 🌱🌿🌳 */
+export type DlSpecial = 'poesia' | 'capisco' | 'english'
+export type DlSec = SectionId
+export const isSpecial = (sec: string): sec is DlSpecial => sec === 'poesia' || sec === 'capisco' || sec === 'english'
+/** e, c, sname: icona, colore e nome della sezione, salvati quando si crea la scadenza (per le sezioni senza percorso su misura) */
 export interface Deadline { id: string; sec: DlSec; item: string; title: string; parts?: number; date: string; min: number; days: number[]; skip: string[]
-  created?: string; result?: { face: string; voto?: string } }
+  created?: string; result?: { face: string; voto?: string }; e?: string; c?: string; sname?: string }
 export interface DlStore { cap: number; list: Deadline[] }
 export interface DlStep { d: Deadline; lab: string; tab: number }
 const KEY = 'scadenze'
@@ -16,15 +21,20 @@ export function loadDeadlines(): DlStore {
 }
 export function saveDeadlines(s: DlStore) { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch (_) {} }
 
-export const DL_SEC: Record<DlSec, { e: string; c: string; name: string; kind: string }> = {
+export const DL_SEC: Record<DlSpecial, { e: string; c: string; name: string; kind: string }> = {
   poesia: { e: '🎭', c: '#7048E8', name: 'Imparo la poesia', kind: 'interrogazione' },
   capisco: { e: '🔎', c: '#0B7285', name: 'Leggo e capisco', kind: 'verifica' },
   english: { e: '🇬🇧', c: '#C2255C', name: 'English time', kind: 'verifica di inglese' },
+}
+/** icona, colore, nome e tipo di prova di una scadenza */
+export function dlMeta(d: Pick<Deadline, 'sec' | 'e' | 'c' | 'sname'>) {
+  return isSpecial(d.sec) ? DL_SEC[d.sec] : { e: d.e ?? '📅', c: d.c ?? '#5468D8', name: d.sname ?? d.sec, kind: 'verifica' }
 }
 /** i passi del percorso di ogni sezione (tab: dove aprire la sezione, per chi la usa) */
 export function dlSteps(d: Deadline): { lab: string; tab: number }[] {
   if (d.sec === 'poesia') return [{ lab: '🎧 Ascolta tutta la poesia', tab: 0 }, ...Array.from({ length: Math.max(1, d.parts ?? 1) }, (_, k) => ({ lab: `📜 Strofa ${k + 1}`, tab: k + 1 })), { lab: '🧠 Tutta a memoria', tab: 99 }, { lab: '⚡ Ripasso veloce', tab: 99 }]
   if (d.sec === 'capisco') return [{ lab: '📖 Leggi e le parole nuove', tab: 0 }, { lab: '🧩 I pezzetti con le domande', tab: 0 }, { lab: '🔢 I momenti in ordine', tab: 0 }, { lab: '🧠 Il quiz', tab: 1 }, { lab: '⚡ Solo il quiz', tab: 1 }]
+  if (d.sec !== 'english') return [{ lab: '🌱 Con tutti gli aiuti', tab: 0 }, { lab: '🌿 Con meno aiuti', tab: 0 }, { lab: '🌳 Da solo', tab: 0 }, { lab: '⚡ Ripasso veloce', tab: 0 }]
   return [{ lab: '📚 Impara le parole', tab: 0 }, { lab: '🎧 Listen & write', tab: 0 }, { lab: '👀 Look, cover, write, check', tab: 1 }, { lab: '🔁 Le parole sbagliate', tab: 0 }]
 }
 export const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -66,12 +76,12 @@ export function skipDeadlineDay(id: string, day: string) {
   d.skip = [...new Set([...d.skip, day])]; saveDeadlines(st)
 }
 /** dove aprire la sezione quando il bambino tocca la tappa (lo legge la sezione, e lo cancella) */
-export interface OpenHint { sec: DlSec; item: string; tab: number }
-export function takeOpenHint(sec: DlSec): OpenHint | null {
+export interface OpenHint { sec: DlSpecial; item: string; tab: number }
+export function takeOpenHint(sec: DlSpecial): OpenHint | null {
   try { const v = JSON.parse(sessionStorage.getItem('apri') || 'null'); if (v && v.sec === sec) { sessionStorage.removeItem('apri'); return v } } catch (_) {}
   return null
 }
-export function peekOpenHint(sec: DlSec): boolean { try { const v = JSON.parse(sessionStorage.getItem('apri') || 'null'); return !!v && v.sec === sec } catch (_) { return false } }
+export function peekOpenHint(sec: DlSpecial): boolean { try { const v = JSON.parse(sessionStorage.getItem('apri') || 'null'); return !!v && v.sec === sec } catch (_) { return false } }
 
 /* ── 📊 Come sta andando: dai giorni previsti, dalle tappe fatte e dai minuti contati nel piano di lavoro ── */
 export type DayState = 'ok' | 'no' | 'oggi' | 'poi' | 'prova'

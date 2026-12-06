@@ -1,11 +1,12 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import { useChildren } from '@/lib/children'
-import { loadDeadlines, saveDeadlines, scheduleDeadlines, deadlineProgress, DL_SEC, isoOf, type DlSec, type DlStore, type Deadline } from '@/lib/deadlines'
+import { loadDeadlines, saveDeadlines, scheduleDeadlines, deadlineProgress, DL_SEC, dlMeta, dlSteps, isSpecial, isoOf, type DlSec, type DlSpecial, type DlStore, type Deadline } from '@/lib/deadlines'
+import { useSectionInfo } from './PlanParts'
 import { loadPlans, todayIso } from '@/lib/plans'
 import s from './Plan.module.css'
 
-/* gli oggetti che si possono mettere in scadenza: poesie (con le strofe), testi di scuola, liste di Spell it! */
+/* gli oggetti che si possono mettere in scadenza: poesie (con le strofe), testi di scuola, liste di Spell it!; per le altre sezioni basta scrivere cosa deve sapere */
 type Item = { id: string; title: string; parts?: number }
 const READY: Item[] = [{ id: 'weather', title: '🌦️ Weather' }, { id: 'colours', title: '🎨 Colours' }, { id: 'numbers', title: '🔢 Numbers' }, { id: 'animals', title: '🐾 Animals' }]
 const DAYS = ['D', 'L', 'M', 'M', 'G', 'V', 'S']
@@ -14,13 +15,21 @@ const input: React.CSSProperties = { width: '100%', minHeight: 46, borderRadius:
 const warn: React.CSSProperties = { borderRadius: 12, padding: '8px 10px', background: '#FFF3BF', color: '#5A4300', fontSize: 14, fontWeight: 800, lineHeight: 1.45 }
 const nice = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }) }
 const plus = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
+/* le sezioni della giornata non hanno una verifica */
+const DAILY = ['zaino', 'routine', 'agenda', 'diario', 'primapoi', 'emotions', 'calma', 'timer', 'stelline', 'storie']
+const HINT: Partial<Record<string, string>> = { tabelline: 'la tabellina del 7', orologio: 'le ore e i quarti d’ora', doppie: 'le parole con le doppie', hoha: 'ho, o, ha, a', soldi: 'contare gli euro' }
+const secBtn = (on: boolean, c: string): React.CSSProperties => ({ display: 'flex', alignItems: 'center', gap: 8, minHeight: 48, padding: '4px 10px', borderRadius: 14, border: `2px solid ${on ? c : '#D6DBF2'}`, background: on ? c : 'var(--card)', color: on ? '#fff' : 'var(--text)', fontSize: 14, fontWeight: 800, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' })
 
 /** 📅 Le scadenze del figlio scelto in alto: le tappe si aggiungono da sole al piano di lavoro */
 export default function DeadlinesPanel({ onChange }: { onChange: () => void }) {
   const kids = useChildren()
   const [st, setSt] = useState<DlStore>({ cap: 25, list: [] })
-  const [items, setItems] = useState<Record<DlSec, Item[]>>({ poesia: [], capisco: [], english: READY })
-  const [form, setForm] = useState<null | { sec: DlSec; item: string; date: string; min: number; days: number[] }>(null)
+  const [items, setItems] = useState<Record<DlSpecial, Item[]>>({ poesia: [], capisco: [], english: READY })
+  const [form, setForm] = useState<null | { sec: DlSec; item: string; what: string; date: string; min: number; days: number[] }>(null)
+  const info = useSectionInfo()
+  const others = info.list.filter(x => !DAILY.includes(x.id) && !isSpecial(x.id))
+  const specials = (Object.keys(DL_SEC) as DlSpecial[]).filter(k => info.byId(k))
+  const itemsOf = (sec: DlSec): Item[] => (isSpecial(sec) ? items[sec] : [])
   const [sel, setSel] = useState(todayIso())
   useEffect(() => {
     setSt(loadDeadlines())
@@ -37,18 +46,25 @@ export default function DeadlinesPanel({ onChange }: { onChange: () => void }) {
   const today = new Date(); today.setHours(0, 0, 0, 0)
   const mon = plus(today, -((today.getDay() + 6) % 7)), exams = new Set(st.list.map(d => d.date))
   const add = () => {
-    if (!form) return
-    const it = items[form.sec].find(i => i.id === form.item); if (!it || !form.date) return
-    save({ ...st, list: [...st.list, { id: Math.random().toString(36).slice(2, 9), sec: form.sec, item: it.id, title: it.title, parts: it.parts, date: form.date, min: form.min, days: form.days, skip: [], created: todayIso() }] })
+    if (!form || !form.date) return
+    const base = { id: Math.random().toString(36).slice(2, 9), sec: form.sec, date: form.date, min: form.min, days: form.days, skip: [], created: todayIso() }
+    if (isSpecial(form.sec)) {
+      const it = items[form.sec].find(i => i.id === form.item); if (!it) return
+      save({ ...st, list: [...st.list, { ...base, item: it.id, title: it.title, parts: it.parts }] })
+    } else {
+      const sc = info.byId(form.sec); if (!sc) return
+      const what = form.what.trim()
+      save({ ...st, list: [...st.list, { ...base, item: what, title: what || sc.title, e: sc.e, c: sc.c, sname: sc.title }] })
+    }
     setForm(null)
   }
-  const openForm = () => setForm({ sec: 'poesia', item: items.poesia[0]?.id ?? '', date: isoOf(plus(today, 7)), min: 10, days: [1, 2, 3, 4, 5] })
+  const openForm = () => setForm({ sec: 'poesia', item: items.poesia[0]?.id ?? '', what: '', date: isoOf(plus(today, 7)), min: 10, days: [1, 2, 3, 4, 5] })
   return (
     <div className={s.card}>
       <div className={s.h2}>📅 Le scadenze</div>
-      <div className={s.sub}>Una poesia, un testo o una lista di parole da sapere entro un giorno: l’app prepara una tappa al giorno nel piano.</div>
+      <div className={s.sub}>Una poesia, un testo, una lista di parole o il lavoro di qualsiasi sezione, da sapere entro un giorno: l’app prepara una tappa al giorno nel piano.</div>
       {st.list.length === 0 && !form && <div className={s.sub}>Nessuna scadenza.</div>}
-      {[...st.list].sort((a, b) => a.date.localeCompare(b.date)).map(d => { const S = DL_SEC[d.sec], left = Math.round((new Date(d.date + 'T00:00:00').getTime() - today.getTime()) / 864e5)
+      {[...st.list].sort((a, b) => a.date.localeCompare(b.date)).map(d => { const S = dlMeta(d), left = Math.round((new Date(d.date + 'T00:00:00').getTime() - today.getTime()) / 864e5)
         const n = Object.values(plan).flat().filter(x => x.d.id === d.id).length
         return (
           <div key={d.id} style={{ border: `3px solid ${S.c}`, borderRadius: 16, padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -66,14 +82,25 @@ export default function DeadlinesPanel({ onChange }: { onChange: () => void }) {
       {form && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, borderRadius: 16, padding: 12, background: 'var(--ground)' }}>
           <span className={s.sub}>Cosa deve sapere</span>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {(Object.keys(DL_SEC) as DlSec[]).map(k => <button key={k} style={chip(form.sec === k)} onClick={() => setForm({ ...form, sec: k, item: items[k][0]?.id ?? '' })}>{DL_SEC[k].e} {DL_SEC[k].name}</button>)}
+          <span style={{ fontSize: 12, fontWeight: 900, color: 'var(--text-soft)' }}>CON IL PERCORSO SU MISURA</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(130px,1fr))', gap: 6 }}>
+            {specials.map(k => <button key={k} aria-pressed={form.sec === k} style={secBtn(form.sec === k, DL_SEC[k].c)} onClick={() => setForm({ ...form, sec: k, item: items[k][0]?.id ?? '' })}><span style={{ fontSize: 22 }}>{DL_SEC[k].e}</span>{DL_SEC[k].name}</button>)}
           </div>
-          {items[form.sec].length ? (
+          <span style={{ fontSize: 12, fontWeight: 900, color: 'var(--text-soft)' }}>TUTTE LE ALTRE SEZIONI</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(130px,1fr))', gap: 6 }}>
+            {others.map(x => <button key={x.id} aria-pressed={form.sec === x.id} style={secBtn(form.sec === x.id, x.c)} onClick={() => setForm({ ...form, sec: x.id, item: '' })}><span style={{ fontSize: 22 }}>{x.e}</span>{x.title}</button>)}
+          </div>
+          {isSpecial(form.sec) ? (items[form.sec].length ? (
             <select style={input} value={form.item} onChange={e => setForm({ ...form, item: e.target.value })}>
               {items[form.sec].map(i => <option key={i.id} value={i.id}>{i.title}{i.parts ? ` (${i.parts} strofe)` : ''}</option>)}
             </select>
-          ) : <div style={warn}>{form.sec === 'poesia' ? 'Prima inserisci la poesia in 🎭.' : form.sec === 'capisco' ? 'Prima inserisci il testo in 🔎 (I testi di scuola).' : '—'}</div>}
+          ) : <div style={warn}>{form.sec === 'poesia' ? 'Prima inserisci la poesia in 🎭.' : form.sec === 'capisco' ? 'Prima inserisci il testo in 🔎 (I testi di scuola).' : '—'}</div>) : (
+            <>
+              <span className={s.sub}>Cosa esattamente (facoltativo)</span>
+              <input style={input} value={form.what} maxLength={60} placeholder={`es. ${HINT[form.sec] ?? 'quello che serve per la verifica'}`} onChange={e => setForm({ ...form, what: e.target.value })} />
+            </>
+          )}
+          <div style={{ ...warn, background: '#FFF6D6' }}><b>Il percorso fino alla data</b>{dlSteps({ sec: form.sec, parts: 1 } as Deadline).map((x, i) => <div key={i}>{i + 1}. {x.lab}</div>)}</div>
           <span className={s.sub}>📅 Da sapere per il</span>
           <input style={input} type="date" value={form.date} min={isoOf(plus(today, 1))} onChange={e => setForm({ ...form, date: e.target.value })} />
           <span className={s.sub}>⏱️ Minuti al giorno</span>
@@ -81,7 +108,7 @@ export default function DeadlinesPanel({ onChange }: { onChange: () => void }) {
           <span className={s.sub}>🗓️ In quali giorni</span>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[1, 2, 3, 4, 5, 6, 0].map(v => <button key={v} style={chip(form.days.includes(v))} onClick={() => setForm({ ...form, days: form.days.includes(v) ? form.days.filter(x => x !== v) : [...form.days, v] })}>{DAYS[v]}</button>)}</div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className={`${s.btn} ${s.blue}`} disabled={!items[form.sec].length || !form.days.length} onClick={add}>✅ Prepara le tappe</button>
+            <button className={`${s.btn} ${s.blue}`} disabled={(isSpecial(form.sec) && !itemsOf(form.sec).length) || !form.days.length} onClick={add}>✅ Prepara le tappe</button>
             <button className={s.btn} onClick={() => setForm(null)}>Annulla</button>
           </div>
         </div>
@@ -100,17 +127,17 @@ export default function DeadlinesPanel({ onChange }: { onChange: () => void }) {
                 <button key={k} onClick={() => setSel(k)} style={{ minHeight: 66, borderRadius: 10, padding: 3, display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 2, fontFamily: 'inherit', cursor: 'pointer', opacity: past ? 0.4 : 1,
                   border: `2px ${exams.has(k) ? 'dashed #E03131' : k === todayIso() ? 'solid #5468D8' : 'solid #D6DBF2'}`, background: m > st.cap ? '#FFF3BF' : 'var(--card)', outline: k === sel ? '3px solid #FFC93C' : 'none', color: 'var(--text)' }}>
                   <span style={{ fontSize: 12, fontWeight: 900, textAlign: 'left' }}>{x.getDate()}</span>
-                  <span style={{ fontSize: 13, lineHeight: 1 }}>{list.map(z => DL_SEC[z.d.sec].e).join('')}{exams.has(k) ? '📝' : ''}</span>
+                  <span style={{ fontSize: 13, lineHeight: 1 }}>{list.map(z => dlMeta(z.d).e).join('')}{exams.has(k) ? '📝' : ''}</span>
                   {m > 0 && <span style={{ fontSize: 10, fontWeight: 900, color: 'var(--text-soft)', marginTop: 'auto' }}>{m}′</span>}
                 </button>
               ) })}
           </div>
           <div className={s.sub}><b>{nice(sel)}</b>{(load[sel] ?? 0) > 0 ? ` · ${load[sel]} min` : ''}</div>
-          {st.list.filter(d => d.date === sel).map(d => <div key={d.id} style={warn}>📝 {DL_SEC[d.sec].kind}: {d.title}</div>)}
+          {st.list.filter(d => d.date === sel).map(d => <div key={d.id} style={warn}>📝 {dlMeta(d).kind}: {d.title}</div>)}
           {(plan[sel] ?? []).map(z => (
-            <div key={z.d.id} style={{ display: 'flex', alignItems: 'center', gap: 8, borderRadius: 14, padding: '8px 10px', background: 'var(--ground)', borderLeft: `6px solid ${DL_SEC[z.d.sec].c}` }}>
-              <span style={{ fontSize: 22 }}>{DL_SEC[z.d.sec].e}</span>
-              <span style={{ flex: 1, fontWeight: 800, fontSize: 14 }}><span style={{ display: 'block', fontSize: 12, color: DL_SEC[z.d.sec].c }}>📅 {z.d.title}</span>{z.lab}</span>
+            <div key={z.d.id} style={{ display: 'flex', alignItems: 'center', gap: 8, borderRadius: 14, padding: '8px 10px', background: 'var(--ground)', borderLeft: `6px solid ${dlMeta(z.d).c}` }}>
+              <span style={{ fontSize: 22 }}>{dlMeta(z.d).e}</span>
+              <span style={{ flex: 1, fontWeight: 800, fontSize: 14 }}><span style={{ display: 'block', fontSize: 12, color: dlMeta(z.d).c }}>📅 {z.d.title}</span>{z.lab}</span>
               <span style={{ fontWeight: 900, color: 'var(--text-soft)' }}>{z.d.min}′</span>
               {sel >= todayIso() && <button style={chip(false)} aria-label="togli da questo giorno" onClick={() => save({ ...st, list: st.list.map(d => (d.id === z.d.id ? { ...d, skip: [...d.skip, sel] } : d)) })}>✕</button>}
             </div>
