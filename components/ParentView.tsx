@@ -20,12 +20,13 @@ import { PiuSettingsPanel } from './PiuView'
 import { GlrSettingsPanel } from './GlrView'
 import { SpellSettingsPanel } from './EnglishSpell'
 import { DomandeSettingsPanel } from './DomandeView'
-import { AmiciSettingsPanel } from './AmiciView'
+import { AmiciSettingsPanel, TedoAmiciSettingsPanel } from './AmiciView'
 import { ChiSettingsPanel } from './ChiView'
 import { PrepSettingsPanel } from './PrepView'
 import { MieSettingsPanel } from './MieView'
 import { LettereSettingsPanel } from './LettereView'
 import { CuccioliSettingsPanel } from './CuccioliView'
+import { PrimiLetturaSettingsPanel } from './PrimiLetturaView'
 import ZainoSchoolPanel from './ZainoSchoolPanel'
 import FunSettingsPanel from './FunSettingsPanel'
 import SplitSettingsPanel from './SplitSettingsPanel'
@@ -45,7 +46,7 @@ import LanguagePicker from './LanguagePicker'
 import { useChildren } from '@/lib/children'
 import { shrinkPhoto } from '@/lib/diary'
 
-type Section = 'figli' | 'piano' | 'zaino' | 'routine' | 'agenda' | 'emozioni' | 'storie' | 'numeri' | 'tabelline' | 'scomponi' | 'nomi' | 'english' | 'primapoi' | 'stelline' | 'doppie' | 'confronta' | 'contrari' | 'precsucc' | 'diario' | 'capisco' | 'giochi' | 'poesia' | 'hoha' | 'femminile' | 'serve' | 'piugrande' | 'glr' | 'domande' | 'amici' | 'chi' | 'prep' | 'mie' | 'lettere' | 'cuccioli' | 'lettura'
+type Section = 'figli' | 'piano' | 'zaino' | 'routine' | 'agenda' | 'emozioni' | 'storie' | 'numeri' | 'tabelline' | 'scomponi' | 'nomi' | 'english' | 'primapoi' | 'stelline' | 'doppie' | 'confronta' | 'contrari' | 'precsucc' | 'diario' | 'capisco' | 'giochi' | 'poesia' | 'hoha' | 'femminile' | 'serve' | 'piugrande' | 'glr' | 'domande' | 'amici' | 'chi' | 'prep' | 'mie' | 'lettere' | 'cuccioli' | 'lettura' | 'primilettura'
 
 interface Props {
   schedule: ScheduleItem[][]
@@ -283,13 +284,13 @@ export default function ParentView({ schedule, routineItems, agendaItems, emotio
       <HelpSuggestions key={kidsInParent.active?.id ?? 'nessuno'} onChange={() => setHelpVersion(v => v + 1)} />
 
       <div className={s.sectionToggle}>
-        {(['figli', 'piano', 'zaino', 'routine', 'agenda', 'diario', 'emozioni', 'storie', 'primapoi', 'stelline', 'numeri', 'confronta', 'piugrande', 'amici', 'lettere', 'precsucc', 'tabelline', 'scomponi', 'contrari', 'capisco', 'glr', 'mie', 'chi', 'domande', 'nomi', 'doppie', 'hoha', 'femminile', 'prep', 'serve', 'cuccioli', 'english', 'giochi', 'poesia', 'lettura'] as Section[]).filter(sec => (sec !== 'nomi' && sec !== 'doppie' && sec !== 'hoha' && sec !== 'piugrande' && sec !== 'glr' && sec !== 'domande' && sec !== 'amici' && sec !== 'chi' && sec !== 'prep' && sec !== 'mie' && sec !== 'poesia') || lang === 'it').map(sec => (
+        {(['figli', 'piano', 'zaino', 'routine', 'agenda', 'diario', 'emozioni', 'storie', 'primilettura', 'primapoi', 'stelline', 'numeri', 'confronta', 'piugrande', 'amici', 'lettere', 'precsucc', 'tabelline', 'scomponi', 'contrari', 'capisco', 'glr', 'mie', 'chi', 'domande', 'nomi', 'doppie', 'hoha', 'femminile', 'prep', 'serve', 'cuccioli', 'english', 'giochi', 'poesia', 'lettura'] as Section[]).filter(sec => (sec !== 'nomi' && sec !== 'doppie' && sec !== 'hoha' && sec !== 'piugrande' && sec !== 'glr' && sec !== 'domande' && sec !== 'amici' && sec !== 'chi' && sec !== 'prep' && sec !== 'mie' && sec !== 'poesia' && sec !== 'primilettura') || lang === 'it').map(sec => (
           <button
             key={sec}
             className={`${s.sectionBtn}${section === sec ? ` ${s.sectionActive}` : ''}`}
             onClick={() => handleSectionChange(sec)}
           >
-            {sec === 'zaino' ? '🎒' : sec === 'routine' ? '🌅' : sec === 'agenda' ? '📅' : sec === 'emozioni' ? '💗' : sec === 'storie' ? '📖' : sec === 'numeri' ? '🔢' : sec === 'tabelline' ? '✖️' : sec === 'scomponi' ? '🧱' : sec === 'nomi' ? '📝' : sec === 'english' ? '🇬🇧' : sec === 'primapoi' ? '🔄' : sec === 'stelline' ? '⭐' : sec === 'doppie' ? '✏️' : sec === 'confronta' ? '🐸' : sec === 'contrari' ? '↔️' : sec === 'precsucc' ? '🚂' : sec === 'diario' ? '📚' : sec === 'capisco' ? '🔎' : sec === 'giochi' ? '🎲' : sec === 'piano' ? '📋' : sec === 'poesia' ? '🎭' : sec === 'hoha' ? '✊' : sec === 'femminile' ? '👩‍⚕️' : sec === 'serve' ? '🔧' : sec === 'piugrande' ? '🏆' : sec === 'glr' ? '🖼️' : sec === 'domande' ? '❓' : sec === 'amici' ? '🤝' : sec === 'chi' ? '👤' : sec === 'prep' ? '🔗' : sec === 'mie' ? '📷' : sec === 'lettere' ? '🔤' : sec === 'cuccioli' ? '🐣' : sec === 'figli' ? '👨‍👧' : '🔤'}
+            {sec === 'zaino' ? '🎒' : sec === 'routine' ? '🌅' : sec === 'agenda' ? '📅' : sec === 'emozioni' ? '💗' : sec === 'storie' ? '📖' : sec === 'numeri' ? '🔢' : sec === 'tabelline' ? '✖️' : sec === 'scomponi' ? '🧱' : sec === 'nomi' ? '📝' : sec === 'english' ? '🇬🇧' : sec === 'primapoi' ? '🔄' : sec === 'stelline' ? '⭐' : sec === 'doppie' ? '✏️' : sec === 'confronta' ? '🐸' : sec === 'contrari' ? '↔️' : sec === 'precsucc' ? '🚂' : sec === 'diario' ? '📚' : sec === 'capisco' ? '🔎' : sec === 'giochi' ? '🎲' : sec === 'piano' ? '📋' : sec === 'poesia' ? '🎭' : sec === 'hoha' ? '✊' : sec === 'femminile' ? '👩‍⚕️' : sec === 'serve' ? '🔧' : sec === 'piugrande' ? '🏆' : sec === 'glr' ? '🖼️' : sec === 'domande' ? '❓' : sec === 'amici' ? '🤝' : sec === 'chi' ? '👤' : sec === 'prep' ? '🔗' : sec === 'mie' ? '📷' : sec === 'lettere' ? '🔤' : sec === 'cuccioli' ? '🐣' : sec === 'primilettura' ? '📗' : sec === 'figli' ? '👨‍👧' : '🔤'}
           </button>
         ))}
       </div>
@@ -570,6 +571,7 @@ export default function ParentView({ schedule, routineItems, agendaItems, emotio
       {section === 'mie' && <MieSettingsPanel />}
       {section === 'lettere' && <LettereSettingsPanel />}
       {section === 'cuccioli' && <CuccioliSettingsPanel />}
+      {section === 'primilettura' && <PrimiLetturaSettingsPanel />}
 
       {/* ── GLI AMICI DEL 10: livelli aperti e aiuti ── */}
       {section === 'amici' && <AmiciSettingsPanel />}
@@ -605,6 +607,7 @@ export default function ParentView({ schedule, routineItems, agendaItems, emotio
         <>
           <div className={s.emotionsHint}>{t.games.parentHint}</div>
           <GamesSettingsPanel />
+          {lang === 'it' && <TedoAmiciSettingsPanel />}
         </>
       )}
 

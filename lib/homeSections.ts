@@ -7,7 +7,7 @@ import type { ChildGender } from '@/lib/praise'
 
 export const SECTION_IDS = [
   'zaino', 'routine', 'agenda', 'diario', 'primapoi', 'emotions', 'calma', 'timer', 'stelline', 'storie',
-  'numeri', 'confronta', 'piugrande', 'amici', 'lettere', 'precsucc', 'tabelline', 'scomponi', 'orologio', 'soldi', 'contrari', 'capisco', 'glr', 'mie', 'chi', 'cosafa', 'domande', 'sillabe', 'doppie', 'hoha', 'femminile', 'prep', 'serve', 'cuccioli', 'nomi', 'english', 'giochi', 'poesia',
+  'numeri', 'confronta', 'piugrande', 'amici', 'lettere', 'precsucc', 'tabelline', 'scomponi', 'orologio', 'soldi', 'contrari', 'capisco', 'glr', 'mie', 'chi', 'cosafa', 'domande', 'sillabe', 'doppie', 'hoha', 'femminile', 'prep', 'serve', 'cuccioli', 'primilettura', 'nomi', 'english', 'giochi', 'poesia',
 ] as const
 export type SectionId = typeof SECTION_IDS[number]
 
@@ -39,6 +39,7 @@ export function homeSections(t: Dict, gender: ChildGender): { daily: HomeCard[];
       { id: 'orologio', e: '🕐', c: '#1C7ED6', title: t.daily.clockTitle, sub: t.daily.clockSub },
       { id: 'soldi', e: '💶', c: '#2F9E44', title: t.daily.moneyTitle, sub: t.daily.moneySub },
       { id: 'contrari', e: '↔️', c: '#C2255C', title: t.opposites.title, sub: t.opposites.homeSub },
+      { id: 'primilettura', e: '📗', c: '#1C7ED6', title: 'Primi passi di lettura', sub: 'Frasi cortissime da leggere, una per pagina', it: true },
       { id: 'capisco', e: '🔎', c: '#0B7285', title: t.readUnd.title, sub: t.readUnd.homeSub },
       { id: 'glr', e: '🖼️', c: '#1C7ED6', title: 'Guarda, leggi, rispondi', sub: 'Chi? Cosa? Dove? Una domanda alla volta', it: true },
       { id: 'mie', e: '📷', c: '#E8590C', title: 'Le mie domande', sub: 'Le immagini e le domande scelte per te', it: true },

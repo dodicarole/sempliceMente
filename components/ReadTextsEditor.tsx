@@ -146,10 +146,15 @@ export default function ReadTextsEditor() {
         <>
           <label className={s.sub}>{E.wordsLab}</label>
           {content.words.map((w, i) => (
-            <div key={i} style={{ display: 'flex', gap: 6 }}>
-              <input style={{ ...input, flex: '0 0 34%' }} value={w[0]} placeholder={E.wordPh} maxLength={40} onChange={e => setContent({ ...content, words: content.words.map((x, j) => (j === i ? [e.target.value, x[1]] : x)) })} />
-              <input style={input} value={w[1]} placeholder={E.defPh} maxLength={200} onChange={e => setContent({ ...content, words: content.words.map((x, j) => (j === i ? [x[0], e.target.value] : x)) })} />
-              <button style={chip(false)} onClick={() => setContent({ ...content, words: content.words.filter((_, j) => j !== i) })} aria-label="✕">✕</button>
+            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 8, borderRadius: 14, border: '2px solid #E3E7F5' }}>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <input style={{ ...input, flex: '0 0 56px', textAlign: 'center', fontSize: 22 }} value={w[2] ?? ''} placeholder="🙂" maxLength={8} aria-label="Emoji della parola" onChange={e => setContent({ ...content, words: content.words.map((x, j) => (j === i ? [x[0], x[1], e.target.value, x[3]] : x)) })} />
+                <input style={{ ...input, flex: '0 0 30%' }} value={w[0]} placeholder={E.wordPh} maxLength={40} onChange={e => setContent({ ...content, words: content.words.map((x, j) => (j === i ? [e.target.value, x[1], x[2], x[3]] : x)) })} />
+                <input style={input} value={w[1]} placeholder={E.defPh} maxLength={200} onChange={e => setContent({ ...content, words: content.words.map((x, j) => (j === i ? [x[0], e.target.value, x[2], x[3]] : x)) })} />
+                <button style={chip(false)} onClick={() => setContent({ ...content, words: content.words.filter((_, j) => j !== i) })} aria-label="✕">✕</button>
+              </div>
+              {/* la figura che si apre quando il bambino tocca la parola: una foto vera, se l'emoji non basta */}
+              <PartPhoto img={w[3]} onChange={img => setContent({ ...content, words: content.words.map((x, j) => (j === i ? [x[0], x[1], x[2] ?? '', img] : x)) })} />
             </div>
           ))}
           {content.words.length < 8 && <button style={chip(false)} onClick={() => setContent({ ...content, words: [...content.words, ['', '']] })}>{E.addWord}</button>}

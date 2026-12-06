@@ -4,7 +4,7 @@ import { useT } from '@/lib/i18n'
 import { pickCelebration } from '@/lib/fun'
 import { withChildName } from '@/lib/praise'
 import { TOPICS, PHRASES, EN_PRAISE, enOf, type EnItem, type TopicId, type Accent } from '@/lib/englishData'
-import { ENGLISH_DEFAULTS, loadEnglishSettings, type EnglishSettings } from '@/lib/englishSettings'
+import { ENGLISH_DEFAULTS, EN_CARDS, loadEnglishSettings, type EnglishSettings, type EnCardId } from '@/lib/englishSettings'
 import EnglishSettingsPanel from './EnglishSettingsPanel'
 import Tedo from './Tedo'
 import type { Gag } from '@/lib/fun'
@@ -64,6 +64,17 @@ function useVoice(accent: Accent, rate: number): Speak {
 
 /** L'immagine della parola: emoji, cerchio colorato o numero con i pallini in file da 5 */
 function Visual({ x, small = false }: { x: EnItem; small?: boolean }) {
+  const { lang } = useT()
+  // i giorni: un foglio di calendario con il nome del giorno e i 7 pallini della settimana (acceso il suo)
+  if (x.day) return (
+    <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch', width: small ? 96 : 170, borderRadius: 14, overflow: 'hidden', border: '3px solid #D6DBF2', background: '#fff' }}>
+      <span style={{ background: '#D6336C', height: small ? 14 : 22 }} />
+      <span style={{ padding: small ? '8px 4px' : '14px 8px', fontSize: small ? 17 : 30, fontWeight: 900, color: '#1F2147', textAlign: 'center', lineHeight: 1.1 }}>{x.tr[lang]}</span>
+      <span style={{ display: 'flex', justifyContent: 'center', gap: small ? 3 : 5, paddingBottom: small ? 8 : 12 }}>
+        {Array.from({ length: 7 }, (_, i) => <i key={i} style={{ width: small ? 7 : 11, height: small ? 7 : 11, borderRadius: 6, background: i + 1 === x.day ? '#D6336C' : '#E3E7F5' }} />)}
+      </span>
+    </span>
+  )
   if (x.e) return <span className={small ? s.picSmall : s.pic}>{x.e}</span>
   if (x.c) return <span className={small ? s.swatchSmall : s.swatch} style={{ background: x.c }} />
   return (
@@ -211,13 +222,16 @@ function Phrase({ settings, speak }: { settings: EnglishSettings; speak: Speak }
   )
 }
 
-/* ── Componente principale ── */
+/* ── Componente principale: prima le carte grandi, poi dentro la carta solo le sue cose ── */
+type Act = 'learn' | 'find' | 'num'
+const TOPIC_CARDS: EnCardId[] = ['animals', 'colours', 'classroom', 'numbers', 'days', 'months']
 export default function EnglishView({ onBack, allowSettings = false }: Props) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [settings, setSettings]   = useState<EnglishSettings>(ENGLISH_DEFAULTS)
   const [ready, setReady]         = useState(false)
-  const [topic, setTopic]         = useState<TopicId>('animals')
-  const [tab, setTab]             = useState<Tab>(() => { const a = typeof window !== 'undefined' ? takeOpenHint('english') : null; if (a) { try { localStorage.setItem('spell_lista', JSON.stringify(a.item)) } catch (_) {} return 'spell' } return 'learn' })
+  // una scadenza «Spell it!» apre direttamente quella carta
+  const [card, setCard]           = useState<EnCardId | null>(() => { const a = typeof window !== 'undefined' ? takeOpenHint('english') : null; if (a) { try { localStorage.setItem('spell_lista', JSON.stringify(a.item)) } catch (_) {} return 'spell' } return null })
+  const [act, setAct]             = useState<Act>('learn')
   const [run, setRun]             = useState(0)
   const [celeb, setCeleb]         = useState<{ gag: Gag | null; phrase: string } | null>(null)
   const [showPanel, setShowPanel] = useState(false)
@@ -226,64 +240,85 @@ export default function EnglishView({ onBack, allowSettings = false }: Props) {
   useEffect(() => { setSettings(loadEnglishSettings()); setReady(true) }, [])
   useEffect(() => () => hush(), [])
 
-  const items = TOPICS.find(tp => tp.id === topic)!.items
   const restart = () => { hush(); setCeleb(null); setRun(r => r + 1) }
-
-  // Tedo festeggia, ma le frasi sono in inglese
   const finish = () => {
     const base = EN_PRAISE[Math.floor(Math.random() * EN_PRAISE.length)]
     const phrase = Math.random() < 0.5 ? withChildName(base, 'en') : base   // "Well done, Christopher!"
     setCeleb({ gag: pickCelebration(t).gag, phrase })
     speak(phrase, { interrupt: true })
   }
+  const L = (c: typeof EN_CARDS[number]) => (lang === 'fr' ? c.fr : c.it)
+  const enName = (c: typeof EN_CARDS[number]) => c.id === 'colours' && settings.accent === 'en-US' ? 'Colors' : c.en
+  const open = (id: EnCardId) => { const c = EN_CARDS.find(x => x.id === id)!; setCard(id); setAct('learn'); restart(); speak(enName(c), { interrupt: true }) }
 
-  return (
-    <>
-      <button className={s.back} onClick={() => { hush(); onBack() }}>{t.common.back}</button>
-      <div className={s.header}>
-        <div>
-          <h2 className={s.title}>{t.english.title} {settings.accent === 'en-US' ? '🇺🇸' : '🇬🇧'}</h2>
-          <p className={s.headerSub}>{t.english.homeSub}</p>
+  /* 1. Le carte: grandi, ognuna del suo colore; il genitore sceglie quali si vedono */
+  if (!card) {
+    const list = EN_CARDS.filter(c => settings.cards.includes(c.id))
+    return (
+      <>
+        <button className={s.back} onClick={() => { hush(); onBack() }}>{t.common.back}</button>
+        <div className={s.header}>
+          <div>
+            <h2 className={s.title}>{t.english.title} {settings.accent === 'en-US' ? '🇺🇸' : '🇬🇧'}</h2>
+            <p className={s.headerSub}>{lang === 'fr' ? 'Choisis une carte' : 'Scegli una carta'}</p>
+          </div>
+          {allowSettings && <button className={s.gear} onClick={() => setShowPanel(p => !p)} aria-label="⚙️" aria-expanded={showPanel}>⚙️</button>}
         </div>
-        {allowSettings && <button className={s.gear} onClick={() => setShowPanel(p => !p)} aria-label="⚙️" aria-expanded={showPanel}>⚙️</button>}
-      </div>
-      <Buddy spot="english" />
-      {allowSettings && showPanel && <EnglishSettingsPanel onChange={next => { setSettings(next); restart() }} />}
-
-      {tab !== 'phrase' && tab !== 'can' && tab !== 'weather' && tab !== 'spell' && tab !== 'num' && tab !== 'baby' && (
-        <nav className={s.topics}>
-          {TOPICS.map(tp => (
-            <button key={tp.id} className={s.pill} aria-current={tp.id === topic} onClick={() => { setTopic(tp.id); restart() }}>
-              {tp.icon} {t.english.topics[tp.id]} · {settings.accent === 'en-US' ? tp.en.us : tp.en.gb}
+        <Buddy spot="english" />
+        {allowSettings && showPanel && <EnglishSettingsPanel onChange={next => { setSettings(next); restart() }} />}
+        <div className={s.cards}>
+          {ready && list.map(c => (
+            <button key={c.id} className={s.cardBtn} style={{ background: c.c }} onClick={() => open(c.id)}>
+              <span className={s.cardE}>{c.e}</span>
+              <b>{enName(c)}</b>
+              <small>{L(c)}</small>
             </button>
           ))}
-        </nav>
-      )}
-      <nav className={s.tabs}>
-        {(['learn', 'find', 'phrase', 'can', 'weather', 'spell', 'num', 'baby'] as Tab[]).map(k => (
-          <button key={k} className={s.tab} aria-current={tab === k} onClick={() => { setTab(k); restart() }}>
-            {k === 'learn' ? t.english.tabLearn : k === 'find' ? t.english.tabFind : k === 'phrase' ? t.english.tabPhrase : k === 'can' ? '🇬🇧 Can / can’t' : k === 'weather' ? '🌦️ Weather' : k === 'spell' ? '✍️ Spell it!' : k === 'num' ? '🔢 Numbers' : '🐣 Baby animals'}
-          </button>
-        ))}
-      </nav>
+        </div>
+      </>
+    )
+  }
 
-      {tab === 'baby' && ready ? <EnglishBabies settings={settings} /> : tab === 'num' && ready ? <EnglishNumbers settings={settings} /> : tab === 'spell' && ready ? <EnglishSpell settings={settings} /> : tab === 'weather' && ready ? <EnglishWeather settings={settings} /> : tab === 'can' && ready ? <EnglishCan settings={settings} /> : (
-      <section className={s.card} aria-live="polite">
-        {!ready ? null : celeb ? (
+  /* 2. Dentro la carta: la striscia «Sei qui» con il ritorno, il gioco, e in fondo al massimo 3 pulsanti */
+  const c = EN_CARDS.find(x => x.id === card)!
+  const isTopic = TOPIC_CARDS.includes(card)
+  const acts: [Act, string][] = isTopic ? [['learn', t.english.tabLearn], ['find', t.english.tabFind], ...(card === 'numbers' ? [['num', lang === 'fr' ? '🔤 En lettres' : '🔤 In lettere'] as [Act, string]] : [])] : []
+  const items = isTopic ? TOPICS.find(tp => tp.id === card)!.items : []
+  const actLabel = acts.find(a => a[0] === act)?.[1]
+  return (
+    <>
+      <div className={s.here} style={{ background: c.c }}>
+        <button className={s.hereBack} onClick={() => { hush(); setCard(null); setCeleb(null) }} aria-label={lang === 'fr' ? 'Retour aux cartes' : 'Torna alle carte'}>←</button>
+        <span className={s.hereTxt}>{c.e} {enName(c)}{actLabel && <><span className={s.hereSep}>›</span>{actLabel}</>}</span>
+        {allowSettings && <button className={s.hereBack} onClick={() => setShowPanel(p => !p)} aria-label="⚙️" aria-expanded={showPanel}>⚙️</button>}
+      </div>
+      {allowSettings && showPanel && <EnglishSettingsPanel onChange={next => { setSettings(next); restart() }} />}
+
+      {!ready ? null : card === 'baby' ? <EnglishBabies settings={settings} /> : card === 'spell' ? <EnglishSpell settings={settings} /> : card === 'weather' ? <EnglishWeather settings={settings} /> : card === 'can' ? <EnglishCan settings={settings} /> : act === 'num' ? <EnglishNumbers settings={settings} /> : (
+      <section className={s.card} aria-live="polite" style={{ ['--eng' as string]: c.c } as React.CSSProperties}>
+        {celeb ? (
           <>
             <Tedo gag={celeb.gag} />
             <p className={s.eng}>{celeb.phrase}</p>
             <p className={s.sub}>{t.english.found(ROUNDS)}</p>
             <button className={`${s.btn} ${s.main}`} onClick={restart}>{t.english.again}</button>
           </>
-        ) : tab === 'learn' ? (
-          <Learn key={`${topic}-${run}`} items={items} settings={settings} speak={speak} />
-        ) : tab === 'find' ? (
-          <Find key={`${topic}-${run}`} items={items} settings={settings} speak={speak} onFinish={finish} />
-        ) : (
+        ) : card === 'phrase' ? (
           <Phrase key={run} settings={settings} speak={speak} />
+        ) : act === 'learn' ? (
+          <Learn key={`${card}-${run}`} items={items} settings={settings} speak={speak} />
+        ) : (
+          <Find key={`${card}-${run}`} items={items} settings={settings} speak={speak} onFinish={finish} />
         )}
       </section>
+      )}
+
+      {acts.length > 0 && (
+        <nav className={s.acts}>
+          {acts.map(([k, label]) => (
+            <button key={k} className={s.act} aria-current={act === k} style={act === k ? { background: c.c, borderColor: c.c, color: '#fff' } : undefined} onClick={() => { setAct(k); restart() }}>{label}</button>
+          ))}
+        </nav>
       )}
     </>
   )

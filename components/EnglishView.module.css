@@ -62,3 +62,19 @@
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @keyframes wiggle { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .flash, .ear, .right, .optHint, .wrong { animation: none; } }
+
+/* le carte grandi: una scelta alla volta */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cardBtn { min-height: 120px; border: none; border-radius: 24px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; font-family: inherit; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.2); text-align: center; }
+.cardBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.cardBtn b { font-size: 20px; font-weight: 900; line-height: 1.1; }
+.cardBtn small { font-size: 13px; font-weight: 800; opacity: .95; }
+.cardE { font-size: 44px; line-height: 1; }
+/* «Sei qui»: dove sono e come torno */
+.here { display: flex; align-items: center; gap: 10px; border-radius: 20px; padding: 8px 10px; color: #fff; }
+.hereBack { flex: none; min-width: 52px; min-height: 52px; border: none; border-radius: 16px; background: rgba(255,255,255,.22); color: #fff; font-size: 22px; font-weight: 900; font-family: inherit; cursor: pointer; }
+.hereTxt { flex: 1; font-size: 18px; font-weight: 900; line-height: 1.2; }
+.hereSep { opacity: .75; margin: 0 6px; }
+/* al massimo 3 pulsanti, sempre in fondo e sempre nello stesso posto */
+.acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.act { min-height: 60px; border-radius: 18px; border: 3px solid #D6DBF2; background: var(--card); color: var(--text); font-size: 15px; font-weight: 900; line-height: 1.15; padding: 4px 6px; font-family: inherit; cursor: pointer; }

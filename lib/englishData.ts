@@ -8,8 +8,9 @@ export interface EnItem {
   e?: string   // immagine (emoji)
   c?: string   // colore
   n?: number   // numero
+  day?: number // giorno della settimana: si vede il foglio del calendario con il nome nella lingua dell'app
 }
-export type TopicId = 'animals' | 'colours' | 'classroom' | 'numbers'
+export type TopicId = 'animals' | 'colours' | 'classroom' | 'numbers' | 'days' | 'months'
 
 export const enOf = (x: EnItem, accent: Accent) => (typeof x.en === 'string' ? x.en : accent === 'en-US' ? x.en.us : x.en.gb)
 
@@ -42,6 +43,31 @@ export const TOPICS: { id: TopicId; icon: string; en: { gb: string; us: string }
     { en: 'five', tr: { it: 'cinque', fr: 'cinq' }, n: 5 }, { en: 'six', tr: { it: 'sei', fr: 'six' }, n: 6 },
     { en: 'seven', tr: { it: 'sette', fr: 'sept' }, n: 7 }, { en: 'eight', tr: { it: 'otto', fr: 'huit' }, n: 8 },
     { en: 'nine', tr: { it: 'nove', fr: 'neuf' }, n: 9 }, { en: 'ten', tr: { it: 'dieci', fr: 'dix' }, n: 10 },
+  ] },
+  // i giorni in ordine: il numero dice quale giorno della settimana è (si comincia dal lunedì)
+  { id: 'days', icon: '📅', en: { gb: 'Days', us: 'Days' }, items: [
+    { en: 'Monday', tr: { it: 'lunedì', fr: 'lundi' }, day: 1 },
+    { en: 'Tuesday', tr: { it: 'martedì', fr: 'mardi' }, day: 2 },
+    { en: 'Wednesday', tr: { it: 'mercoledì', fr: 'mercredi' }, day: 3 },
+    { en: 'Thursday', tr: { it: 'giovedì', fr: 'jeudi' }, day: 4 },
+    { en: 'Friday', tr: { it: 'venerdì', fr: 'vendredi' }, day: 5 },
+    { en: 'Saturday', tr: { it: 'sabato', fr: 'samedi' }, day: 6 },
+    { en: 'Sunday', tr: { it: 'domenica', fr: 'dimanche' }, day: 7 },
+  ] },
+  // i mesi in ordine, ognuno con la sua figura della stagione
+  { id: 'months', icon: '🗓️', en: { gb: 'Months', us: 'Months' }, items: [
+    { en: 'January', tr: { it: 'gennaio', fr: 'janvier' }, e: '⛄' },
+    { en: 'February', tr: { it: 'febbraio', fr: 'février' }, e: '🎭' },
+    { en: 'March', tr: { it: 'marzo', fr: 'mars' }, e: '🌱' },
+    { en: 'April', tr: { it: 'aprile', fr: 'avril' }, e: '🌷' },
+    { en: 'May', tr: { it: 'maggio', fr: 'mai' }, e: '🌸' },
+    { en: 'June', tr: { it: 'giugno', fr: 'juin' }, e: '☀️' },
+    { en: 'July', tr: { it: 'luglio', fr: 'juillet' }, e: '🏖️' },
+    { en: 'August', tr: { it: 'agosto', fr: 'août' }, e: '🍉' },
+    { en: 'September', tr: { it: 'settembre', fr: 'septembre' }, e: '🎒' },
+    { en: 'October', tr: { it: 'ottobre', fr: 'octobre' }, e: '🎃' },
+    { en: 'November', tr: { it: 'novembre', fr: 'novembre' }, e: '🍂' },
+    { en: 'December', tr: { it: 'dicembre', fr: 'décembre' }, e: '🎄' },
   ] },
 ]
 

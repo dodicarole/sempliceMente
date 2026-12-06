@@ -6,9 +6,9 @@
  * dentro un contenitore con la classe "smg" (anche lo stile vale solo lì dentro).
  * GamesView.tsx lo monta e lo smonta.
  */
-interface GamesOptions { settings?: Record<string, unknown>; allowSettings?: boolean; onWin?: () => void; onSettings?: (s: Record<string, unknown>) => void }
+interface GamesOptions { settings?: Record<string, unknown>; allowSettings?: boolean; fold?: boolean; onExternal?: (id: string) => void; onWin?: () => void; onSettings?: (s: Record<string, unknown>) => void }
 export function mountGamesFr(root: HTMLElement, opts: GamesOptions = {}): () => void {
-  root.innerHTML = "<section class=\"panel\" data-k=\"panel\" hidden>\n    <div class=\"ask\" style=\"text-align:left\">Réglages</div>\n    <div class=\"set\"><span>⏱️ Le rythme des jeux de mémoire (tous sauf Tedo le gourmand)</span><div class=\"chips\" data-key=\"pace\"></div></div>\n    <div class=\"set\"><span>🐸 Où saute Tedo : combien de sauts au début</span><div class=\"chips\" data-key=\"jumps\"></div></div>\n    <div class=\"set\"><span>🎒 Le cartable : combien d’objets au début</span><div class=\"chips\" data-key=\"objs\"></div></div>\n    <div class=\"set\"><span>🎯 Combien : combien de points au début</span><div class=\"chips\" data-key=\"dots\"></div></div>\n    <div class=\"set\"><span>🔍 Les différences : combien</span><div class=\"chips\" data-key=\"diffs\"></div></div>\n    <div class=\"set\"><span>🐸 Où saute Tedo : combien de nénuphars</span><div class=\"chips\" data-key=\"pads\"></div></div>\n    <div class=\"set\"><span>🧩 Le mot coupé : syllabes écrites</span><div class=\"chips\" data-key=\"written\"></div></div>\n    <div class=\"set\"><span>😊 Comment se sent-il : combien d’émotions</span><div class=\"chips\" data-key=\"faces\"></div></div>\n    <div class=\"set\"><span>🐸 Tedo le gourmand : ce qu’il peut manger</span><div class=\"chips\" data-key=\"eat\"></div></div>\n    <div class=\"set\"><span>🐸 Tedo le gourmand : vitesse de la route</span><div class=\"chips\" data-key=\"speed\"></div></div>\n  </section>\n  <section data-k=\"view\" style=\"display:flex;flex-direction:column;gap:14px\"></section>"
+  root.innerHTML = "<section class=\"panel\" data-k=\"panel\" hidden>\n    <div class=\"ask\" style=\"text-align:left\">Réglages</div>\n    <div class=\"set\"><span>⏱️ Le rythme des jeux de mémoire (tous sauf Tedo le gourmand)</span><div class=\"chips\" data-key=\"pace\"></div></div>\n    <div class=\"set\"><span>🐸 Où saute Tedo : combien de sauts au début</span><div class=\"chips\" data-key=\"jumps\"></div></div>\n    <div class=\"set\"><span>🎒 Le cartable : combien d’objets au début</span><div class=\"chips\" data-key=\"objs\"></div></div>\n    <div class=\"set\"><span>🎯 Combien : combien de points au début</span><div class=\"chips\" data-key=\"dots\"></div></div>\n    <div class=\"set\"><span>🔍 Les différences : combien</span><div class=\"chips\" data-key=\"diffs\"></div></div>\n    <div class=\"set\"><span>🐸 Où saute Tedo : combien de nénuphars</span><div class=\"chips\" data-key=\"pads\"></div></div>\n    <div class=\"set\"><span>🧩 Le mot coupé : syllabes écrites</span><div class=\"chips\" data-key=\"written\"></div></div>\n    <div class=\"set\"><span>😊 Comment se sent-il : combien d’émotions</span><div class=\"chips\" data-key=\"faces\"></div></div>\n    <div class=\"set\"><span>🐸 Tedo le gourmand : ce qu’il peut manger</span><div class=\"chips\" data-key=\"eat\"></div></div>\n    <div class=\"set\"><span>🐸 Tedo le gourmand : vitesse de la route</span><div class=\"chips\" data-key=\"speed\"></div></div>\n  <div class=\"set\"><span>🃏 Les jeux que voit l’enfant (au début, quelques-uns suffisent)</span><div class=\"chips\" data-k=\"hide\"></div></div>\n  </section>\n  <section data-k=\"view\" style=\"display:flex;flex-direction:column;gap:14px\"></section>"
 const __win = opts.onWin
 
 let S=Object.assign({pads:6,written:true,faces:3,eat:'frutta',speed:'lento',pace:'lento',jumps:2,objs:3,dots:5,diffs:3},opts.settings||{});
@@ -36,6 +36,7 @@ const FROG='<svg viewBox="0 0 100 100" width="70" height="70"><ellipse cx="50" c
 function end(st,again,text){ __win&&__win(); st.innerHTML=''; st.append(el('div','star','⭐'),el('p','ask','Fantastique !'),el('p','sub',text)); const b=el('button','btn main','🔄 Encore'); b.onclick=again; const h=el('button','btn','🎲 Autres jeux'); h.onclick=home; st.append(b,h); speak('Fantastique !'); }
 
 /* ── 🎲 L'elenco dei giochi ── */
+let CUR=null;
 const GAMES=[
   ['🧠 Attention et mémoire'],
   ['memo','🐸','Où saute Tedo ?','Regarde où saute Tedo, puis refais ses sauts.','#2F9E44'],
@@ -53,10 +54,15 @@ const GAMES=[
   ['emo','😊','Comment se sent-il ?','Lis ce qui arrive aux amis et choisis la bonne émotion.','#E64980'],
   ['stop','🚦','Stop ou go ?','Touche seulement au vert : au rouge, on attend.','#E03131'],
 ];
-function home(){ hush(); const v=$('view'); v.innerHTML='';
-  GAMES.forEach(g=>{ if(g.length===1){ v.appendChild(el('div','group',g[0])); return; }
-    const [id,e,t,s,c]=g; const b=el('button','game','<span class="e">'+e+'</span><span><b>'+t+'</b><span>'+s+'</span></span>'); b.style.setProperty('--c',c); b.onclick=()=>({memo,sill,emo,diff,zaino,rima,intruso,merc,colpo,stop,mangia})[id](); v.appendChild(b); }); }
-function frame(title){ const v=$('view'); v.innerHTML=''; const b=el('button','back','← Les jeux'); b.onclick=home; const c=el('div','card'); v.append(b,c); return c; }
+function home(){ hush(); CUR=null; const v=$('view'); v.innerHTML=''; let grid=null;
+  const hide=Array.isArray(S.hide)?S.hide:[];
+  GAMES.forEach(g=>{ if(g.length===1){ grid=el('div','tiles'); const h=el('div','group',g[0]); v.append(h,grid); return; }
+    const [id,e,t,sub,c]=g; if(hide.includes(id)) return; if(id==='mangianum'&&!opts.onExternal) return;
+    const b=el('button','tile','<span class="e">'+e+'</span><b>'+t+'</b>'); b.style.background=c; b.setAttribute('aria-label',t+'. '+sub);
+    b.onclick=()=>{ if(id==='mangianum'){ hush(); opts.onExternal&&opts.onExternal(id); return; } CUR=g; ({memo,sill,emo,diff,zaino,rima,intruso,merc,colpo,stop,mangia})[id](); }; grid.appendChild(b); });
+  // un gruppo rimasto senza giochi non si mostra
+  v.querySelectorAll('.tiles').forEach(t=>{ if(!t.children.length){ t.previousElementSibling.remove(); t.remove(); } }); }
+function frame(title){ const v=$('view'); v.innerHTML=''; const bar=el('div','here'); if(CUR) bar.style.background=CUR[4]; const b=el('button','hereBack','←'); b.setAttribute('aria-label','Retour aux jeux'); b.onclick=home; bar.append(b, el('span','hereTxt',CUR?CUR[1]+' '+CUR[2]:'Les jeux')); const c=el('div','card'); v.append(bar,c); return c; }
 
 /* ── 🐸 Dove salta Tedo? La sequenza cresce di uno quando è giusta, cala dopo due errori ── */
 function memo(){
@@ -418,9 +424,13 @@ function mangia(){
   speak(R.text); setTimeout(()=>requestAnimationFrame(frameLoop),1200);
 }
 
-function chips(){ root.querySelectorAll('[data-k="panel"] .chips').forEach(box=>{ const k=box.dataset.key; box.innerHTML='';
+function chips(){ root.querySelectorAll('[data-k="panel"] .chips[data-key]').forEach(box=>{ const k=box.dataset.key; box.innerHTML='';
   OPT[k].forEach(([v,l])=>{ const c=el('button','chip',l); c.setAttribute('aria-pressed',String(S[k]===v)); c.onclick=()=>{ S[k]=v; chips(); opts.onSettings&&opts.onSettings(Object.assign({},S)); }; box.appendChild(c); }); }); }
-if(opts.allowSettings){ root.querySelector('[data-k="panel"]').hidden=false; chips(); }
+function showChips(){ const box=root.querySelector('[data-k="hide"]'); if(!box) return; box.innerHTML=''; const hide=Array.isArray(S.hide)?S.hide:[];
+  GAMES.filter(g=>g.length>1&&(g[0]!=='mangianum'||opts.onExternal)).forEach(g=>{ const on=!hide.includes(g[0]); const c=el('button','chip',g[1]+' '+g[2]); c.setAttribute('aria-pressed',String(on));
+    c.onclick=()=>{ const h=on?[...hide,g[0]]:hide.filter(x=>x!==g[0]); if(h.length>=GAMES.filter(x=>x.length>1).length) return; S.hide=h; showChips(); opts.onSettings&&opts.onSettings(Object.assign({},S)); if(!CUR) home(); }; box.appendChild(c); }); }
+if(opts.allowSettings){ const p=root.querySelector('[data-k="panel"]'); p.hidden=false; chips(); showChips();
+  if(opts.fold){ p.hidden=true; const g=el('button','fold','⚙️ Réglages'); g.onclick=()=>{ p.hidden=!p.hidden; }; p.parentNode.insertBefore(g,p); } }
 home();
 
   // quando si esce dalla sezione: si ferma la voce e qualunque gioco in corso

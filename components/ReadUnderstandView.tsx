@@ -42,7 +42,7 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
         const j = await r.json()
         const rows = (j.items as ReadTextRow[] ?? [])
         const rawStories = rows.map(toStory)
-        const urls = [...new Set(rawStories.flatMap(x => x.parts.map(p => p.img).filter((u): u is string => !!u)))]
+        const urls = [...new Set(rawStories.flatMap(x => [...x.parts.map(p => p.img), ...x.words.map(w => w[3])].filter((u): u is string => !!u)))]
         let map: Record<string, string> = {}
         if (urls.length) {
           const photos = await fetch('/api/qphotos?u=' + encodeURIComponent(JSON.stringify(urls)))
@@ -54,6 +54,7 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
         const list = rawStories.map(x => ({
           ...x,
           parts: x.parts.map(p => p.img ? { ...p, img: map[p.img] ?? '' } : p),
+          words: x.words.map(w => (w[3] ? [w[0], w[1], w[2], map[w[3]] ?? ''] : w) as [string, string, string, string?]),
         }))
         if (cancelled) return
         setSchool(list)
@@ -94,6 +95,8 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
 }
 
 function Story({ story, st, onEnd }: { story: RStory; st: ReadSettings; onEnd: () => void }) {
+  const [pop, setPop] = useState<[string, string, string, string?] | null>(null)
+  const openWord = (w: [string, string, string, string?]) => { setPop(w); speak(`${w[1]}. ${w[2]}`) }
   const { t } = useT()
   const { speak } = useSpeech()
   const T = t.readUnd
@@ -124,12 +127,13 @@ function Story({ story, st, onEnd }: { story: RStory; st: ReadSettings; onEnd: (
             <div className={s.h2}>{T.newWords}</div>
             <div className={s.sub}>{T.newWordsSub}</div>
             <div className={s.words}>{story.words.map(([e, w, d]) => (
-              <button key={w} className={s.word} onClick={() => speak(`${w}. ${d}`)}><span className={s.wordE}>{e}</span><span><span className={s.wordB}>{w}</span><span className={s.wordD}>{d}</span></span></button>
+              <button key={w} className={s.word} onClick={() => openWord(story.words.find(x => x[1] === w)!)}><span className={s.wordE}>{story.words.find(x => x[1] === w)?.[3]?.includes('/sign/') ? <img src={story.words.find(x => x[1] === w)![3]} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 10 }} /> : e}</span><span><span className={s.wordB}>{w}</span><span className={s.wordD}>{d}</span></span></button>
             ))}</div>
             <button className={`${s.btn} ${s.main}`} onClick={next}>{T.understood}</button>
           </>
         )}
-        {step.startsWith('pz') && <Part key={step} story={story} index={+step.slice(2)} st={st} onNext={next} />}
+        {step.startsWith('pz') && <Part key={step} story={story} index={+step.slice(2)} st={st} onNext={next} onWord={openWord} />}
+        {pop && <WordPop w={pop} onClose={() => { hush(); setPop(null) }} />}
         {step === 'ordine' && <Order story={story} onDone={next} />}
         {step === 'quiz' && <Quiz story={story} onDone={next} />}
         {step === 'racconto' && <Retell story={story} onEnd={onEnd} />}
@@ -139,7 +143,7 @@ function Story({ story, st, onEnd }: { story: RStory; st: ReadSettings; onEnd: (
 }
 
 /* Un pezzetto: la scena, il testo (frasi da toccare, parole nuove sottolineate), la domanda */
-function Part({ story, index, st, onNext }: { story: RStory; index: number; st: ReadSettings; onNext: () => void }) {
+function Part({ story, index, st, onNext, onWord }: { story: RStory; index: number; st: ReadSettings; onNext: () => void; onWord: (w: [string, string, string, string?]) => void }) {
   const { t } = useT()
   const { speak } = useSpeech()
   const T = t.readUnd
@@ -173,7 +177,7 @@ function Part({ story, index, st, onNext }: { story: RStory; index: number; st: 
     const out: React.ReactNode[] = []
     txt.split(/(\s+)/).forEach((tok, k) => {
       const clean = tok.toLowerCase().replace(/[.,!?;:’']/g, '')
-      out.push(words.includes(clean) ? <b key={k} className={s.w} onClick={e => { e.stopPropagation(); const w = story.words.find(x => x[1].toLowerCase() === clean); if (w) speak(`${w[1]}. ${w[2]}`) }}>{tok}</b> : tok)
+      out.push(words.includes(clean) ? <b key={k} className={s.w} onClick={e => { e.stopPropagation(); const w = story.words.find(x => x[1].toLowerCase() === clean); if (w) onWord(w) }}>{tok}</b> : tok)
     })
     return out
   }
@@ -341,6 +345,30 @@ export function ReadUnderstandSettingsPanel({ onChange }: { onChange?: (v: ReadS
       {yn('why', T.setWhy)}
       {yn('auto', T.setAuto)}
       {saved && <div className={p.saved}>{t.common.saved}</div>}
+    </div>
+  )
+}
+
+/** La finestra della parola: la figura grande (foto o emoji), la parola e la spiegazione letta dalla voce */
+function WordPop({ w, onClose }: { w: [string, string, string, string?]; onClose: () => void }) {
+  const close = useRef<HTMLButtonElement>(null)
+  const { speak } = useSpeech()
+  useEffect(() => { close.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
+  const photo = w[3] && w[3].includes('/sign/') ? w[3] : ''
+  return (
+    <div role="dialog" aria-modal="true" aria-label={w[1]} onClick={e => { if (e.target === e.currentTarget) onClose() }}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(20,23,51,.55)', display: 'grid', placeItems: 'center', padding: 20, zIndex: 60 }}>
+      <div style={{ background: 'var(--card)', borderRadius: 30, padding: 18, width: 'min(420px,100%)', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: '0 20px 60px rgba(0,0,0,.3)' }}>
+        <div style={{ height: 230, borderRadius: 22, background: 'var(--ground, #EDF0FB)', display: 'grid', placeItems: 'center', fontSize: 130, lineHeight: 1, overflow: 'hidden' }}>
+          {photo ? <img src={photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : (w[0] === '📌' ? '📖' : w[0])}
+        </div>
+        <b style={{ fontSize: 36, fontWeight: 900, lineHeight: 1.1 }}>{w[1]}</b>
+        <p style={{ margin: 0, fontSize: 19, fontWeight: 700, color: 'var(--soft, #545B88)' }}>{w[2]}</p>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button onClick={() => speak(`${w[1]}. ${w[2]}`)} style={{ flex: 1, border: 0, borderRadius: 18, padding: 14, fontSize: 19, fontWeight: 900, background: '#5468D8', color: '#fff', fontFamily: 'inherit', cursor: 'pointer' }}>🔊 Ascolta</button>
+          <button ref={close} onClick={onClose} style={{ flex: 1, borderRadius: 18, padding: 14, fontSize: 19, fontWeight: 900, background: 'var(--ground, #EDF0FB)', border: '2px solid #D6DBF2', fontFamily: 'inherit', cursor: 'pointer' }}>✕ Chiudi</button>
+        </div>
+      </div>
     </div>
   )
 }

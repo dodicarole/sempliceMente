@@ -39,21 +39,44 @@ function Pic({ e }: { e: string }) {
   return e.startsWith('/') ? <Image src={e} alt="" width={64} height={64} className={s.picImg} /> : <span className={s.picE}>{e}</span>
 }
 
+/** le 4 attività delle doppie: prima le carte grandi, poi dentro solo quella scelta */
+const ACTS: { id: Tab; e: string; t: string; sub: string; c: string }[] = [
+  { id: 'learn', e: '👀', t: 'Scopri', sub: 'Pala o palla? Ascolta la differenza', c: '#1C7ED6' },
+  { id: 'pairs', e: '👂', t: 'Ascolta e scegli', sub: 'Quale parola hai sentito?', c: '#7048E8' },
+  { id: 'fill', e: '✏️', t: 'Completa', sub: 'Una lettera o due?', c: '#C2255C' },
+  { id: 'balloon', e: '🎈', t: 'Palloncini', sub: 'Scoppia la parola giusta', c: '#E8590C' },
+]
+const tile: React.CSSProperties = { minHeight: 128, border: 'none', borderRadius: 24, padding: '14px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#fff', textAlign: 'center', boxShadow: '0 5px 0 rgba(0,0,0,.2)', fontFamily: 'inherit', cursor: 'pointer' }
+
 export default function DoublesView({ onBack, allowSettings = false }: { onBack: () => void; allowSettings?: boolean }) {
-  const [tab, setTab] = useState<Tab>('learn')
+  const [tab, setTab] = useState<Tab | null>(null)
   const [run, setRun] = useState(0)
   const [st, setSt] = useState<DoublesSettings | null>(null)
   useEffect(() => { setSt(loadDoublesSettings()) }, [])
   const go = (t: Tab) => { hush(); setTab(t); setRun(r => r + 1) }
-  return (
+  if (!tab) return (
     <>
       <SectionTitle emoji="✏️" title="Le doppie" sub="Ascolta bene: la doppia si sente più forte" onBack={onBack} spot="doppie" />
-      <nav className={s.tabs}>
-        <button className={s.tab} aria-current={tab === 'learn'} onClick={() => go('learn')}>👀 Scopri</button>
-        <button className={s.tab} aria-current={tab === 'pairs'} onClick={() => go('pairs')}>👂 Ascolta e scegli</button>
-        <button className={s.tab} aria-current={tab === 'fill'} onClick={() => go('fill')}>✏️ Completa</button>
-        <button className={s.tab} aria-current={tab === 'balloon'} onClick={() => go('balloon')}>🎈 Palloncini</button>
-      </nav>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        {ACTS.map(a => (
+          <button key={a.id} style={{ ...tile, background: a.c }} onClick={() => go(a.id)}>
+            <span style={{ fontSize: 44, lineHeight: 1 }}>{a.e}</span>
+            <b style={{ fontSize: 19, fontWeight: 900, lineHeight: 1.15 }}>{a.t}</b>
+            <small style={{ fontSize: 13, fontWeight: 800, opacity: 0.95 }}>{a.sub}</small>
+          </button>
+        ))}
+      </div>
+    </>
+  )
+  const cur = ACTS.find(a => a.id === tab)!
+  return (
+    <>
+      {/* «Sei qui»: dove sono e come torno alle carte */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, borderRadius: 20, padding: '8px 10px', color: '#fff', background: cur.c }}>
+        <button onClick={() => { hush(); setTab(null) }} aria-label="Torna alle carte"
+          style={{ flex: 'none', minWidth: 52, minHeight: 52, border: 'none', borderRadius: 16, background: 'rgba(255,255,255,.22)', color: '#fff', fontSize: 22, fontWeight: 900, fontFamily: 'inherit', cursor: 'pointer' }}>←</button>
+        <span style={{ fontSize: 18, fontWeight: 900, lineHeight: 1.2 }}>✏️ Le doppie<span style={{ opacity: 0.75, margin: '0 6px' }}>›</span>{cur.e} {cur.t}</span>
+      </div>
       {tab === 'balloon' && <PalloncinoGame key={run} allowSettings={allowSettings} />}
       {st && tab !== 'balloon' && (
         <section className={s.card}>

@@ -8,7 +8,9 @@ import type { RStory, QType } from './readStories'
 export interface ReadQuestion { t: QType; text: string; right: string; more?: string[]; wrong: string[]; ans: number; order?: string[] }
 /** una domanda del quiz di ripasso: la giusta, le altre giuste (facoltative) e le sbagliate */
 export interface QuizQuestion { q: string; right: string; more?: string[]; wrong: string[] }
-export interface ReadContent { words: [string, string][]; parts: { text: string[]; q: ReadQuestion | null; pic?: string; img?: string }[]; seq: string[]; quiz?: QuizQuestion[] }
+/** una parola nuova: parola, spiegazione e, se c'è, l'emoji e la foto che si aprono quando il bambino la tocca */
+export type ReadWord = [string, string, string?, string?]
+export interface ReadContent { words: ReadWord[]; parts: { text: string[]; q: ReadQuestion | null; pic?: string; img?: string }[]; seq: string[]; quiz?: QuizQuestion[] }
 export interface ReadTextRow { id: string; title: string; cover: string; content: ReadContent; child_id: string | null }
 export const COVERS = ['📖', '📚', '🐶', '🐱', '🌳', '🚀', '🏰', '🐟', '🌍', '🍎', '⭐', '🦁']
 const QTYPES: QType[] = ['chi', 'cosa', 'quanti', 'dove', 'quando', 'perche']
@@ -43,7 +45,10 @@ export function cleanReadContent(raw: unknown): ReadContent {
     const pic = str(p?.pic, 24), img = str(p?.img, 500)
     return { text, q: q && q.wrong.length ? q : null, ...(pic ? { pic } : {}), ...(/^https:\/\//.test(img) ? { img } : {}) }
   }).filter(p => p.text.length)
-  const words = (Array.isArray(c.words) ? c.words : []).map(w => [str(w?.[0], 40), str(w?.[1], 200)] as [string, string]).filter(w => w[0]).slice(0, 8)
+  const words = (Array.isArray(c.words) ? c.words : []).map(w => {
+    const pic = str(w?.[2], 24), img = str(w?.[3], 500)
+    return [str(w?.[0], 40), str(w?.[1], 200), ...(pic || /^https:\/\//.test(img) ? [pic] : []), ...(/^https:\/\//.test(img) ? [img] : [])] as ReadWord
+  }).filter(w => w[0]).slice(0, 8)
   const seq = (Array.isArray(c.seq) ? c.seq : []).map(x => str(x, 120)).filter(Boolean).slice(0, 4)
   const quiz = (Array.isArray(c.quiz) ? c.quiz : []).slice(0, 10).map(x => ({
     q: str(x?.q, 200), right: str(x?.right, 120),
@@ -58,7 +63,7 @@ export function toStory(r: ReadTextRow): RStory {
   const c = cleanReadContent(r.content)
   return {
     id: r.id, cover: r.cover || '📖', title: r.title, guess: '', school: true,
-    words: c.words.map(([w, d]) => ['📌', w, d]),
+    words: c.words.map(([w, d, pic, img]) => [pic || '📌', w, d, ...(img ? [img] : [])] as [string, string, string, string?]),
     parts: c.parts.map(p => ({
       scene: p.pic ?? '', img: p.img, text: p.text,
       q: p.q ? { t: p.q.t, text: p.q.text, ans: p.q.ans, opts: [{ e: '', text: p.q.right, ok: true }, ...(p.q.more ?? []).map(w => ({ e: '', text: w, ok: true })), ...p.q.wrong.map(w => ({ e: '', text: w }))] } : null,
