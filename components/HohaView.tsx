@@ -16,7 +16,7 @@ export default function HohaView({ onBack, allowSettings = false }: { onBack: ()
   }, [allowSettings])
   return (
     <>
-      <SectionTitle emoji="✊" title="Ho o o? Ha o a?" sub="La H che non si sente" onBack={() => { hush(); onBack() }} spot="hoha" />
+      <SectionTitle emoji="✊" title="Ho o o? Ha o a?" sub="La H che non si sente: ho, hai, ha, hanno" onBack={() => { hush(); onBack() }} spot="hoha" />
       <div ref={box} className="smh" style={{ display: 'flex', flexDirection: 'column', gap: 14 }} />
     </>
   )

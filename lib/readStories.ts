@@ -8,7 +8,7 @@ export interface RSOption { e: string; text: string; ok?: boolean }
 /** q è null quando il genitore non ha messo una domanda; scene è vuota nei testi del genitore */
 export interface RSPart { scene: string; img?: string; text: string[]; q: { t: QType; text: string; ans: number; opts: RSOption[] } | null }
 /** school: un testo scritto dal genitore (si mostrano tutte le risposte che ha scritto) */
-export interface RStory { id: string; cover: string; title: string; guess: string; words: [string, string, string, string?][]; parts: RSPart[]; seq: [string, string][]; school?: boolean; quiz?: { q: string; opts: { text: string; ok: boolean }[] }[] }
+export interface RStory { id: string; cover: string; title: string; guess: string; words: [string, string, string, string?][]; parts: RSPart[]; seq: [string, string][]; school?: boolean; materia?: string; livello?: number; quiz?: { q: string; opts: { text: string; ok: boolean }[] }[] }
 
 const IT: RStory[] = [
   {
@@ -78,8 +78,9 @@ const FR: RStory[] = [
 export const READ_STORIES: Record<'it' | 'fr', RStory[]> = { it: IT, fr: FR }
 
 /** Impostazioni per figlio (salvate anche nel database: vedi lib/childStore.ts) */
-export interface ReadSettings { words: boolean; choices: 2 | 3; why: boolean; auto: boolean }
-export const READ_DEFAULTS: ReadSettings = { words: true, choices: 3, why: true, auto: true }
+/** livello: il livello del bambino (1–6, vede per primi quei testi); altri: vede anche i testi degli altri livelli */
+export interface ReadSettings { words: boolean; choices: 2 | 3; why: boolean; auto: boolean; livello: number; altri: boolean }
+export const READ_DEFAULTS: ReadSettings = { words: true, choices: 3, why: true, auto: true, livello: 3, altri: true }
 const KEY = 'capisco_impostazioni'
 export function loadReadSettings(): ReadSettings { try { const r = localStorage.getItem(KEY); if (r) return { ...READ_DEFAULTS, ...JSON.parse(r) } } catch (_) {} return READ_DEFAULTS }
 export function saveReadSettings(v: ReadSettings) { try { localStorage.setItem(KEY, JSON.stringify(v)) } catch (_) {} }

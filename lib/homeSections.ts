@@ -7,7 +7,7 @@ import type { ChildGender } from '@/lib/praise'
 
 export const SECTION_IDS = [
   'zaino', 'routine', 'agenda', 'diario', 'primapoi', 'emotions', 'calma', 'timer', 'stelline', 'storie',
-  'numeri', 'confronta', 'piugrande', 'amici', 'lettere', 'precsucc', 'tabelline', 'scomponi', 'orologio', 'soldi', 'contrari', 'capisco', 'glr', 'mie', 'chi', 'cosafa', 'domande', 'sillabe', 'doppie', 'hoha', 'femminile', 'prep', 'serve', 'cuccioli', 'primilettura', 'nomi', 'english', 'giochi', 'poesia',
+  'numeri', 'confronta', 'piugrande', 'amici', 'lettere', 'precsucc', 'tabelline', 'scomponi', 'orologio', 'soldi', 'contrari', 'capisco', 'glr', 'mie', 'chi', 'cosafa', 'domande', 'sillabe', 'doppie', 'hoha', 'femminile', 'prep', 'serve', 'cuccioli', 'primilettura', 'nomi', 'english', 'giochi', 'poesia', 'rubrica',
 ] as const
 export type SectionId = typeof SECTION_IDS[number]
 
@@ -41,6 +41,7 @@ export function homeSections(t: Dict, gender: ChildGender): { daily: HomeCard[];
       { id: 'contrari', e: '↔️', c: '#C2255C', title: t.opposites.title, sub: t.opposites.homeSub },
       { id: 'primilettura', e: '📗', c: '#1C7ED6', title: 'Primi passi di lettura', sub: 'Frasi cortissime da leggere, una per pagina', it: true },
       { id: 'capisco', e: '🔎', c: '#0B7285', title: t.readUnd.title, sub: t.readUnd.homeSub },
+      { id: 'rubrica', e: '📒', c: '#7048E8', title: 'La mia rubrica', sub: 'Le parole difficili, dalla A alla Z, con i quiz', it: true },
       { id: 'glr', e: '🖼️', c: '#1C7ED6', title: 'Guarda, leggi, rispondi', sub: 'Chi? Cosa? Dove? Una domanda alla volta', it: true },
       { id: 'mie', e: '📷', c: '#E8590C', title: 'Le mie domande', sub: 'Le immagini e le domande scelte per te', it: true },
       { id: 'chi', e: '👤', c: '#1C7ED6', title: 'Solo «Chi?»', sub: 'Chi fa l’azione? Una persona o un animale', it: true },
@@ -48,7 +49,7 @@ export function homeSections(t: Dict, gender: ChildGender): { daily: HomeCard[];
       { id: 'domande', e: '❓', c: '#7048E8', title: 'Cosa mi chiede la domanda?', sub: 'Chi, cosa, dove, quando…', it: true },
       { id: 'sillabe', e: '🔤', c: '#E03131', title: 'Le sillabe', sub: 'Unisci le sillabe per leggere', it: true },
       { id: 'doppie', e: '✏️', c: '#F08C00', title: 'Le doppie', sub: 'Una lettera o due?', it: true },
-      { id: 'hoha', e: '✊', c: '#E8590C', title: 'Ho o o? Ha o a?', sub: 'La H che non si sente', it: true },
+      { id: 'hoha', e: '✊', c: '#E8590C', title: 'Ho o o? Ha o a?', sub: 'La H che non si sente: ho, hai, ha, hanno', it: true },
       { id: 'femminile', e: '👩‍⚕️', c: '#C2255C', title: t.femTitle.title, sub: t.femTitle.sub },
       { id: 'prep', e: '🔗', c: '#0B7285', title: 'Le preposizioni', sub: 'di, a, da, in, con, su, per, tra, fra', it: true },
       { id: 'serve', e: '🔧', c: '#0B7285', title: t.serve.title, sub: t.serve.homeSub },

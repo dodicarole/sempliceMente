@@ -693,6 +693,7 @@ export const fr: Dict = {
     lettere: `Un morceau du mot, une maison. Et quand on ne dit rien, c’est un zéro${nb}!`,
     cuccioli: `Chaque maman a son petit${nb}!`,
     primilettura: `Touche un mot et écoute${nb}!`,
+    rubrica: `Chaque mot difficile a sa page${nb}: touche la lettre et tu le trouves${nb}!`,
     capisco: `On lit un petit morceau à la fois. Si tu ne connais pas une réponse, on la cherche ensemble dans le texte${nb}!`,
     precsucc: `Le train avance toujours${nb}: le wagon d’avant, c’est le précédent, celui d’après, c’est le suivant${nb}!`,
   },

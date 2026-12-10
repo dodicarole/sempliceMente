@@ -5,7 +5,7 @@ import { autoStar } from '@/lib/stars'
 import { pickCelebration, type Celebration } from '@/lib/fun'
 import { useSpeech, hush, wait } from '@/hooks/useSpeech'
 import { READ_STORIES, READ_DEFAULTS, loadReadSettings, saveReadSettings, type RStory, type ReadSettings } from '@/lib/readStories'
-import { toStory, type ReadTextRow } from '@/lib/readTexts'
+import { toStory, isAppImg, MATERIE, LIVELLI, type ReadTextRow } from '@/lib/readTexts'
 import SectionTitle from './SectionTitle'
 import Tedo from './Tedo'
 import QText from './QText'
@@ -28,6 +28,7 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
   const [st, setSt] = useState<ReadSettings>(READ_DEFAULTS)
   const [story, setStory] = useState<RStory | null>(null)
   const [school, setSchool] = useState<RStory[]>([])
+  const [mat, setMat] = useState<string | null>(null)   // la carta della materia aperta
   useEffect(() => { setSt(loadReadSettings()) }, [])
   useEffect(() => () => hush(), [])
   // I testi vengono mostrati solo dopo aver ottenuto i link firmati delle foto.
@@ -42,7 +43,7 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
         const j = await r.json()
         const rows = (j.items as ReadTextRow[] ?? [])
         const rawStories = rows.map(toStory)
-        const urls = [...new Set(rawStories.flatMap(x => [...x.parts.map(p => p.img), ...x.words.map(w => w[3])].filter((u): u is string => !!u)))]
+        const urls = [...new Set(rawStories.flatMap(x => [...x.parts.map(p => p.img), ...x.words.map(w => w[3])].filter((u): u is string => !!u && !isAppImg(u))))]
         let map: Record<string, string> = {}
         if (urls.length) {
           const photos = await fetch('/api/qphotos?u=' + encodeURIComponent(JSON.stringify(urls)))
@@ -53,8 +54,8 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
         }
         const list = rawStories.map(x => ({
           ...x,
-          parts: x.parts.map(p => p.img ? { ...p, img: map[p.img] ?? '' } : p),
-          words: x.words.map(w => (w[3] ? [w[0], w[1], w[2], map[w[3]] ?? ''] : w) as [string, string, string, string?]),
+          parts: x.parts.map(p => p.img ? { ...p, img: isAppImg(p.img) ? p.img : map[p.img] ?? '' } : p),
+          words: x.words.map(w => (w[3] ? [w[0], w[1], w[2], isAppImg(w[3]) ? w[3] : map[w[3]] ?? ''] : w) as [string, string, string, string?]),
         }))
         if (cancelled) return
         setSchool(list)
@@ -70,25 +71,64 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
   }, [allowSettings])
   return (
     <>
-      <SectionTitle emoji="🔎" title={T.title} sub={T.homeSub} onBack={() => { hush(); story ? setStory(null) : onBack() }} spot="capisco" />
+      <SectionTitle emoji="🔎" title={T.title} sub={T.homeSub} onBack={() => { hush(); story ? setStory(null) : mat && school.length ? setMat(null) : onBack() }} spot="capisco" />
       {story ? <Story key={story.id} story={story} st={st} onEnd={() => setStory(null)} /> : (
         <>
-          {school.length > 0 && <div className={s.h2} style={{ fontSize: 18 }}>{T.schoolTexts}</div>}
-          {school.map(x => (
-            <button key={x.id} className={s.story} onClick={() => setStory(x)}>
-              <span className={s.cover}>{x.cover}</span>
-              <span><span className={s.storyTitle}>{x.title}</span><span className={s.storyInfo}>{T.parts(x.parts.length)}</span></span>
-            </button>
-          ))}
-          {school.length > 0 && <div className={s.h2} style={{ fontSize: 18 }}>{T.friendsStories}</div>}
-          {stories.map(x => (
-            <button key={x.id} className={s.story} onClick={() => setStory(x)}>
-              <span className={s.cover}>{x.cover}</span>
-              <span><span className={s.storyTitle}>{x.title}</span><span className={s.storyInfo}>{T.parts(x.parts.length)}</span></span>
-            </button>
-          ))}
+          <Shelf school={school} friends={stories} st={st} mat={mat} setMat={setMat} onOpen={setStory} fr={lang === 'fr'} />
           {allowSettings && <ReadUnderstandSettingsPanel onChange={setSt} />}
         </>
+      )}
+    </>
+  )
+}
+
+/**
+ * 📚 Lo scaffale: una carta grande per ogni materia che ha almeno un testo, più le storie degli amici.
+ * Dentro: prima i testi del livello del bambino («Per te»), poi, se il genitore vuole, gli altri.
+ */
+function Shelf({ school, friends, st, mat, setMat, onOpen, fr }: { school: RStory[]; friends: RStory[]; st: ReadSettings; mat: string | null; setMat: (m: string | null) => void; onOpen: (x: RStory) => void; fr: boolean }) {
+  const { t } = useT()
+  const T = t.readUnd
+  const mine = (x: RStory) => !x.livello || x.livello === st.livello
+  const vis = (x: RStory) => st.altri || mine(x)
+  const lv = (n?: number) => (n ? LIVELLI[n - 1] : null)
+  const item = (x: RStory) => (
+    <button key={x.id} className={s.story} onClick={() => onOpen(x)}>
+      <span className={s.cover}>{x.cover}</span>
+      <span><span className={s.storyTitle}>{x.title}</span><span className={s.storyInfo}>{T.parts(x.parts.length)}{lv(x.livello) ? ` · ${lv(x.livello)!.e} ${fr ? lv(x.livello)!.fr : lv(x.livello)!.name}` : ''}</span></span>
+    </button>
+  )
+  const shelves = [
+    ...MATERIE.map(m => ({ id: m.id, e: m.e, name: fr ? m.fr : m.name, c: m.c, list: school.filter(x => (x.materia ?? 'varie') === m.id && vis(x)) })),
+    { id: 'amici', e: '🐸', name: T.friendsStories.replace(/^\S+\s/, ''), c: '#0B7285', list: friends },
+  ].filter(x => x.list.length)
+  if (!school.length) return <>{friends.map(item)}</>   // senza testi di scuola: le storie degli amici, come prima
+  const open = shelves.find(x => x.id === mat)
+  if (!open) return (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+      {shelves.map(x => (
+        <button key={x.id} onClick={() => { hush(); setMat(x.id) }} style={{ minHeight: 118, border: 0, borderRadius: 24, background: x.c, color: '#fff', fontWeight: 900, fontSize: 18, fontFamily: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, boxShadow: '0 5px 0 rgba(0,0,0,.2)', padding: 10, textAlign: 'center', cursor: 'pointer' }}>
+          <span style={{ fontSize: 38 }}>{x.e}</span>{x.name}
+          <small style={{ fontWeight: 700, fontSize: 13, opacity: 0.92 }}>{x.list.length} {x.list.length === 1 ? (fr ? 'texte' : 'testo') : (fr ? 'textes' : 'testi')}</small>
+        </button>
+      ))}
+    </div>
+  )
+  const top = open.id === 'amici' ? open.list : open.list.filter(mine), rest = open.id === 'amici' ? [] : open.list.filter(x => !mine(x))
+  const me = lv(st.livello)
+  return (
+    <>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, borderRadius: 20, padding: 6, background: open.c, color: '#fff', fontWeight: 900 }}>
+        <button aria-label={fr ? 'Retour aux cartes' : 'Torna alle carte'} onClick={() => { hush(); setMat(null) }} style={{ width: 52, height: 52, border: 0, borderRadius: 16, background: 'rgba(255,255,255,.22)', color: '#fff', fontSize: 24, flex: 'none', cursor: 'pointer' }}>←</button>
+        <span>🔎 {T.title} › {open.e} {open.name}</span>
+      </div>
+      {top.length > 0 && open.id !== 'amici' && me && <div className={s.sub} style={{ fontWeight: 900 }}>{me.e} {fr ? 'Pour toi' : 'Per te'}</div>}
+      {top.map(item)}
+      {rest.length > 0 && (
+        <details open={!top.length} style={{ background: 'var(--card)', borderRadius: 18, padding: '10px 12px' }}>
+          <summary style={{ fontWeight: 900, cursor: 'pointer', minHeight: 32 }}>📚 {fr ? 'Autres textes' : 'Altri testi'} ({rest.length})</summary>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>{rest.map(item)}</div>
+        </details>
       )}
     </>
   )
@@ -344,6 +384,15 @@ export function ReadUnderstandSettingsPanel({ onChange }: { onChange?: (v: ReadS
       </div>
       {yn('why', T.setWhy)}
       {yn('auto', T.setAuto)}
+      <div className={p.group}>
+        <span className={p.label}>🌱 Il suo livello: vede per primi questi testi</span>
+        <div className={p.chips}>{LIVELLI.map((l, i) => <button key={l.name} className={p.chip} aria-pressed={st.livello === i + 1} onClick={() => set({ ...st, livello: i + 1 })} title={l.desc}>{l.e} {l.name}</button>)}</div>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-soft)' }}>{LIVELLI[st.livello - 1]?.desc}</span>
+      </div>
+      <div className={p.group}>
+        <span className={p.label}>📚 Vede anche i testi degli altri livelli</span>
+        <div className={p.chips}>{([[true, t.reading.yes], [false, t.reading.no]] as [boolean, string][]).map(([v, l]) => <button key={l} className={p.chip} aria-pressed={st.altri === v} onClick={() => set({ ...st, altri: v })}>{l}</button>)}</div>
+      </div>
       {saved && <div className={p.saved}>{t.common.saved}</div>}
     </div>
   )

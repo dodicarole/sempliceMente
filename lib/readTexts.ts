@@ -10,7 +10,35 @@ export interface ReadQuestion { t: QType; text: string; right: string; more?: st
 export interface QuizQuestion { q: string; right: string; more?: string[]; wrong: string[] }
 /** una parola nuova: parola, spiegazione e, se c'è, l'emoji e la foto che si aprono quando il bambino la tocca */
 export type ReadWord = [string, string, string?, string?]
-export interface ReadContent { words: ReadWord[]; parts: { text: string[]; q: ReadQuestion | null; pic?: string; img?: string }[]; seq: string[]; quiz?: QuizQuestion[] }
+/** materia, livello (1–6) ed etichetta del genitore (il bambino non la vede) */
+export interface ReadContent { words: ReadWord[]; parts: { text: string[]; q: ReadQuestion | null; pic?: string; img?: string }[]; seq: string[]; quiz?: QuizQuestion[]; materia?: Materia; livello?: number; tag?: string }
+
+/** 📚 le materie: una carta per ognuna (il bambino vede solo quelle con almeno un testo) */
+export type Materia = 'storia' | 'geografia' | 'scienze' | 'letture' | 'feste' | 'varie'
+export const MATERIE: { id: Materia; e: string; name: string; fr: string; c: string }[] = [
+  { id: 'storia', e: '📜', name: 'Storia', fr: 'Histoire', c: '#C2255C' }, { id: 'geografia', e: '🌍', name: 'Geografia', fr: 'Géographie', c: '#2F9E44' },
+  { id: 'scienze', e: '🔬', name: 'Scienze', fr: 'Sciences', c: '#1C7ED6' }, { id: 'letture', e: '📖', name: 'Letture', fr: 'Lectures', c: '#E8590C' },
+  { id: 'feste', e: '🎄', name: 'Feste e stagioni', fr: 'Fêtes et saisons', c: '#E03131' }, { id: 'varie', e: '📦', name: 'Varie', fr: 'Divers', c: '#7048E8' },
+]
+export const materiaOf = (c: Partial<ReadContent> | undefined): Materia => (MATERIE.some(m => m.id === c?.materia) ? c!.materia! : 'varie')
+/** 🌱 i 6 livelli, come una pianta che cresce (due per ogni gradino della home: 🌱 1–2, 🌿 3–4, 🌳 5–6). Non contano l'età né la classe. */
+export const LIVELLI: { e: string; name: string; fr: string; desc: string }[] = [
+  { e: '🫘', name: 'Seme', fr: 'Graine', desc: 'frasi di 3–4 parole, una figura per frase' },
+  { e: '🌱', name: 'Germoglio', fr: 'Pousse', desc: 'frasi brevi, poche parole nuove' },
+  { e: '🌿', name: 'Piantina', fr: 'Petite plante', desc: 'frasi semplici, qualche parola nuova' },
+  { e: '🪴', name: 'Arbusto', fr: 'Arbuste', desc: 'pezzetti di più frasi' },
+  { e: '🌳', name: 'Albero', fr: 'Arbre', desc: 'il testo quasi come il libro' },
+  { e: '🍎', name: 'Albero con i frutti', fr: 'Arbre fruitier', desc: 'il testo del libro com’è' },
+]
+/** il livello che l'app suggerisce: quanto sono lunghe le frasi e quante parole nuove ci sono */
+export function suggestLevel(c: ReadContent): { level: number; avg: number; words: number } {
+  const fr = c.parts.flatMap(p => p.text).filter(Boolean)
+  const avg = fr.length ? Math.round(fr.reduce((a, s) => a + s.split(/\s+/).filter(Boolean).length, 0) / fr.length) : 0
+  let l = avg <= 4 ? 1 : avg <= 6 ? 2 : avg <= 8 ? 3 : avg <= 11 ? 4 : avg <= 15 ? 5 : 6
+  if (c.words.length >= 7) l++
+  if (c.words.length <= 2 && l > 1) l--
+  return { level: Math.max(1, Math.min(6, l)), avg, words: c.words.length }
+}
 export interface ReadTextRow { id: string; title: string; cover: string; content: ReadContent; child_id: string | null }
 export const COVERS = ['📖', '📚', '🐶', '🐱', '🌳', '🚀', '🏰', '🐟', '🌍', '🍎', '⭐', '🦁']
 const QTYPES: QType[] = ['chi', 'cosa', 'quanti', 'dove', 'quando', 'perche']
@@ -30,6 +58,9 @@ export function splitParts(text: string, max = 3): string[][] {
 }
 
 /** Prima di salvare: solo quello che serve, con lunghezze ragionevoli */
+/** una foto caricata dal genitore (https) oppure un disegno già dentro l'app (/lezioni/…) */
+export const isAppImg = (u: string) => /^\/lezioni\/[a-z0-9_-]+\.(png|jpg|webp)$/.test(u)
+const okImg = (u: string) => /^https:\/\//.test(u) || isAppImg(u)
 export function cleanReadContent(raw: unknown): ReadContent {
   const c = (raw ?? {}) as Partial<ReadContent>
   const str = (x: unknown, n: number) => String(x ?? '').trim().slice(0, n)
@@ -43,11 +74,11 @@ export function cleanReadContent(raw: unknown): ReadContent {
       order: (Array.isArray(p.q.order) ? p.q.order : []).map(x => str(x, 120)).filter(Boolean).slice(0, 20),
     } : null
     const pic = str(p?.pic, 24), img = str(p?.img, 500)
-    return { text, q: q && q.wrong.length ? q : null, ...(pic ? { pic } : {}), ...(/^https:\/\//.test(img) ? { img } : {}) }
+    return { text, q: q && q.wrong.length ? q : null, ...(pic ? { pic } : {}), ...(okImg(img) ? { img } : {}) }
   }).filter(p => p.text.length)
   const words = (Array.isArray(c.words) ? c.words : []).map(w => {
     const pic = str(w?.[2], 24), img = str(w?.[3], 500)
-    return [str(w?.[0], 40), str(w?.[1], 200), ...(pic || /^https:\/\//.test(img) ? [pic] : []), ...(/^https:\/\//.test(img) ? [img] : [])] as ReadWord
+    return [str(w?.[0], 40), str(w?.[1], 200), ...(pic || okImg(img) ? [pic] : []), ...(okImg(img) ? [img] : [])] as ReadWord
   }).filter(w => w[0]).slice(0, 8)
   const seq = (Array.isArray(c.seq) ? c.seq : []).map(x => str(x, 120)).filter(Boolean).slice(0, 4)
   const quiz = (Array.isArray(c.quiz) ? c.quiz : []).slice(0, 10).map(x => ({
@@ -55,14 +86,16 @@ export function cleanReadContent(raw: unknown): ReadContent {
     more: (Array.isArray(x?.more) ? x.more : []).map(y => str(y, 120)).filter(Boolean).slice(0, 5),
     wrong: (Array.isArray(x?.wrong) ? x.wrong : []).map(y => str(y, 120)).filter(Boolean).slice(0, 6),
   })).filter(x => x.q && x.right && x.wrong.length)
-  return { words, parts, seq, quiz }
+  const livello = Math.round(Number(c.livello))
+  const tag = str(c.tag, 40)
+  return { words, parts, seq, quiz, materia: materiaOf(c), ...(livello >= 1 && livello <= 6 ? { livello } : {}), ...(tag ? { tag } : {}) }
 }
 
 /** Un testo del genitore nel formato delle storie già pronte (senza immagini: le scene usano la copertina) */
 export function toStory(r: ReadTextRow): RStory {
   const c = cleanReadContent(r.content)
   return {
-    id: r.id, cover: r.cover || '📖', title: r.title, guess: '', school: true,
+    id: r.id, cover: r.cover || '📖', title: r.title, guess: '', school: true, materia: c.materia, livello: c.livello,
     words: c.words.map(([w, d, pic, img]) => [pic || '📌', w, d, ...(img ? [img] : [])] as [string, string, string, string?]),
     parts: c.parts.map(p => ({
       scene: p.pic ?? '', img: p.img, text: p.text,

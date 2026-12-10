@@ -690,6 +690,7 @@ export const it = {
     lettere: 'Un pezzo della parola, una casetta. E dove non si dice niente, c’è lo zero!',
     cuccioli: 'Ogni mamma ha il suo cucciolo: la mamma è grande, il cucciolo è piccolo!',
     primilettura: 'Tocca una parola e ascolta: piano piano la leggi da solo!',
+    rubrica: 'Ogni parola difficile ha la sua pagina: tocca la lettera e la trovi!',
     capisco: 'Leggiamo un pezzetto alla volta. Se una risposta non la sai, la cerchiamo insieme nel testo!',
     precsucc: 'Il treno va sempre avanti: il vagone prima è il precedente, quello dopo è il successivo!',
   },

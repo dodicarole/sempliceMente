@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useT } from '@/lib/i18n'
-import { COVERS, splitParts, splitSentences, cleanReadContent, type ReadContent, type ReadQuestion, type ReadTextRow, type QuizQuestion } from '@/lib/readTexts'
+import { COVERS, MATERIE, LIVELLI, materiaOf, suggestLevel, isAppImg, splitParts, splitSentences, cleanReadContent, type ReadContent, type ReadQuestion, type ReadTextRow, type QuizQuestion } from '@/lib/readTexts'
 import type { QType } from '@/lib/readStories'
 import s from './ReadUnderstand.module.css'
 
@@ -50,7 +50,7 @@ export default function ReadTextsEditor() {
     await new Promise(r => setTimeout(r, 30))
     const d = draftRef.current
     if (!d) return
-    const content = d.content
+    const content = { ...d.content, livello: d.content.livello ?? suggestLevel(d.content).level, tag: (d.content.tag ?? '').trim() || undefined }
     if (!d.title.trim() || !content.parts.length) { fail(E.needs); return }
     const bad = content.parts.findIndex(p => p.q && (!p.q.text.trim() || !p.q.right.trim() || !p.q.wrong.some(w => w.trim())))
     const badQ = (content.quiz ?? []).findIndex(x => (x.q.trim() || x.right.trim() || x.wrong.some(w => w.trim())) && (!x.q.trim() || !x.right.trim() || !x.wrong.some(w => w.trim())))
@@ -80,7 +80,11 @@ export default function ReadTextsEditor() {
       {list.map(x => (
         <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--ground)', borderRadius: 16, padding: '8px 12px' }}>
           <span style={{ fontSize: 28 }}>{x.cover}</span>
-          <span style={{ flex: 1, fontSize: 16, fontWeight: 800 }}>{x.title}</span>
+          <span style={{ flex: 1, fontSize: 16, fontWeight: 800 }}>{x.title}
+            <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--text-soft)' }}>
+              {(() => { const m = MATERIE.find(z => z.id === materiaOf(x.content))!, l = x.content?.livello ? LIVELLI[x.content.livello - 1] : null; return `${m.e} ${m.name}${l ? ` · ${l.e} ${l.name}` : ''}${x.content?.tag ? ` · 🏷️ ${x.content.tag}` : ''}` })()}
+            </span>
+          </span>
           <button style={chip(false)} onClick={() => setDraft({ id: x.id, title: x.title, cover: x.cover, raw: '', content: x.content })} aria-label={E.edit}>{E.edit}</button>
           <button style={chip(false)} onClick={() => remove(x)} aria-label={E.remove}>{E.remove}</button>
         </div>
@@ -96,7 +100,7 @@ export default function ReadTextsEditor() {
             try {
               const raw = pasteTxt.slice(pasteTxt.indexOf('{'), pasteTxt.lastIndexOf('}') + 1)
               const j = JSON.parse(raw)
-              const content = cleanReadContent(j.content)
+              const content = cleanReadContent({ ...(j.content ?? {}), materia: j.materia ?? j.content?.materia, livello: j.livello ?? j.content?.livello, tag: j.tag ?? j.content?.tag })
               if (!content.parts.length) throw new Error('vuota')
               setDraft({ ...EMPTY, title: String(j.title ?? '').slice(0, 80), cover: COVERS.includes(j.cover) ? j.cover : '📖', content })
               setPasting(false); setPasteTxt(''); setMsg(E.pasteOk)
@@ -114,6 +118,23 @@ export default function ReadTextsEditor() {
       <input style={input} value={draft.title} maxLength={80} placeholder={E.namePh} onChange={e => setDraft({ ...draft, title: e.target.value })} />
       <label className={s.sub}>{E.coverLab}</label>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{COVERS.map(c => <button key={c} style={{ ...chip(draft.cover === c), fontSize: 22, width: 46, padding: 0 }} onClick={() => setDraft({ ...draft, cover: c })}>{c}</button>)}</div>
+
+      {/* 📚 materia, 🌱 livello (con il suggerimento dell'app) e 🏷️ etichetta solo per il genitore */}
+      <label className={s.sub}>📚 Materia</label>
+      <select style={input} value={materiaOf(draft.content)} onChange={e => setDraft({ ...draft, content: { ...draft.content, materia: e.target.value as ReadContent['materia'] } })}>
+        {MATERIE.map(m => <option key={m.id} value={m.id}>{m.e} {m.name}</option>)}
+      </select>
+      <label className={s.sub}>🌱 Livello</label>
+      {(() => { const sg = suggestLevel(draft.content), cur = draft.content.livello; return (
+        <>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+            {LIVELLI.map((l, i) => <button key={l.name} style={{ ...chip(cur === i + 1), minHeight: 52, fontSize: 14, lineHeight: 1.15 }} onClick={() => setDraft({ ...draft, content: { ...draft.content, livello: i + 1 } })}>{l.e} {l.name}<span style={{ display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85 }}>{l.desc}</span></button>)}
+          </div>
+          {draft.content.parts.length > 0 && <div className={s.sub} style={{ fontSize: 13 }}>💡 L’app suggerisce <b>{LIVELLI[sg.level - 1].e} {LIVELLI[sg.level - 1].name}</b>: frasi di circa {sg.avg} parole, {sg.words} parole nuove.{!cur && <> <button style={{ ...chip(false), minHeight: 32, fontSize: 13 }} onClick={() => setDraft({ ...draft, content: { ...draft.content, livello: sg.level } })}>Usa questo</button></>}{cur && cur !== sg.level && <i> · l’hai scelto tu</i>}</div>}
+        </>
+      ) })()}
+      <label className={s.sub}>🏷️ Etichetta solo per te (facoltativa, il bambino non la vede)</label>
+      <input style={input} maxLength={40} value={draft.content.tag ?? ''} placeholder="es. libro di terza, verifica del 15" onChange={e => setDraft({ ...draft, content: { ...draft.content, tag: e.target.value } })} />
 
       {/* il testo: si incolla e si divide in pezzetti */}
       <label className={s.sub}>{E.textLab}</label>
@@ -265,7 +286,7 @@ function QuizEditor({ q, n, onChange, onRemove }: { q: QuizQuestion; n: number; 
 
 /** 📷 La foto di un pezzetto: rimpicciolita e caricata nello spazio privato della famiglia (come in «Le mie domande») */
 function PartPhoto({ img, onChange }: { img?: string; onChange: (u: string | undefined) => void }) {
-  const [preview, setPreview] = useState('')
+  const [preview, setPreview] = useState(img && isAppImg(img) ? img : '')
   const [busy, setBusy] = useState(false)
   const pick = async (f?: File) => {
     if (!f) return
@@ -287,7 +308,7 @@ function PartPhoto({ img, onChange }: { img?: string; onChange: (u: string | und
       <div style={{ display: 'flex', gap: 8 }}>
         <label style={lab}>{busy ? '…' : '📷 Scatta'}<input type="file" accept="image/*" capture="environment" hidden onChange={e => pick(e.target.files?.[0])} /></label>
         <label style={lab}>{busy ? '…' : '🖼️ Galleria'}<input type="file" accept="image/*" hidden onChange={e => pick(e.target.files?.[0])} /></label>
-        {img && <button type="button" onClick={() => { if (img) fetch('/api/qphotos?u=' + encodeURIComponent(img), { method: 'DELETE' }).catch(() => {}); setPreview(''); onChange(undefined) }} style={{ minWidth: 46, borderRadius: 12, border: '2px solid #D6DBF2', background: 'var(--card)', cursor: 'pointer' }} aria-label="Togli la foto">🗑️</button>}
+        {img && <button type="button" onClick={() => { if (img && !isAppImg(img)) fetch('/api/qphotos?u=' + encodeURIComponent(img), { method: 'DELETE' }).catch(() => {}); setPreview(''); onChange(undefined) }} style={{ minWidth: 46, borderRadius: 12, border: '2px solid #D6DBF2', background: 'var(--card)', cursor: 'pointer' }} aria-label="Togli la foto">🗑️</button>}
       </div>
     </div>
   )

@@ -40,6 +40,7 @@ import MieView from '@/components/MieView'
 import LettereView from '@/components/LettereView'
 import CuccioliView from '@/components/CuccioliView'
 import PrimiLetturaView from '@/components/PrimiLetturaView'
+import RubricaView from '@/components/RubricaView'
 import CosaFaView from '@/components/CosaFaView'
 import PlanToday from '@/components/PlanToday'
 import HomeFolders from '@/components/HomeFolders'
@@ -59,7 +60,7 @@ import s from './page.module.css'
 
 type AuthState    = 'loading' | 'unauthenticated' | 'authenticated'
 type View         = 'child' | 'parent'
-type ChildSection = 'home' | 'zaino' | 'routine' | 'agenda' | 'timer' | 'emotions' | 'storie' | 'numeri' | 'tabelline' | 'scomponi' | 'nomi' | 'english' | 'primapoi' | 'calma' | 'stelline' | 'orologio' | 'soldi' | 'sillabe' | 'doppie' | 'confronta' | 'contrari' | 'precsucc' | 'diario' | 'capisco' | 'giochi' | 'poesia' | 'hoha' | 'femminile' | 'serve' | 'piugrande' | 'glr' | 'domande' | 'amici' | 'chi' | 'cosafa' | 'prep' | 'mie' | 'lettere' | 'cuccioli' | 'primilettura'
+type ChildSection = 'home' | 'rubrica' | 'zaino' | 'routine' | 'agenda' | 'timer' | 'emotions' | 'storie' | 'numeri' | 'tabelline' | 'scomponi' | 'nomi' | 'english' | 'primapoi' | 'calma' | 'stelline' | 'orologio' | 'soldi' | 'sillabe' | 'doppie' | 'confronta' | 'contrari' | 'precsucc' | 'diario' | 'capisco' | 'giochi' | 'poesia' | 'hoha' | 'femminile' | 'serve' | 'piugrande' | 'glr' | 'domande' | 'amici' | 'chi' | 'cosafa' | 'prep' | 'mie' | 'lettere' | 'cuccioli' | 'primilettura'
 type ParentState  = 'locked' | 'unlocked' | 'changing-pin-1' | 'changing-pin-2'
 
 // ── Demo data (stessi contenuti di default di un nuovo account) ─────────────
@@ -361,6 +362,8 @@ export default function Home() {
               <CuccioliView allowSettings onBack={() => setChildSection('home')} />
             ) : childSection === 'primilettura' ? (
               <PrimiLetturaView allowSettings onBack={() => setChildSection('home')} />
+            ) : childSection === 'rubrica' ? (
+              <RubricaView demo onBack={() => setChildSection('home')} />
             ) : (
               <AgendaView items={DEMO_AGENDA} dayIndex={demoDayIndex} dateLabel={dateLabel} onBack={() => setChildSection('home')} />
             )}
@@ -510,6 +513,8 @@ export default function Home() {
               <CuccioliView onBack={() => setChildSection('home')} />
             ) : childSection === 'primilettura' ? (
               <PrimiLetturaView onBack={() => setChildSection('home')} />
+            ) : childSection === 'rubrica' ? (
+              <RubricaView onBack={() => setChildSection('home')} />
             ) : (
               <AgendaView items={agendaItems} dayIndex={dayIndex} dateLabel={dateLabel} onBack={() => setChildSection('home')} />
             )}
