@@ -5,7 +5,7 @@ import { autoStar } from '@/lib/stars'
 import { pickCelebration, type Celebration } from '@/lib/fun'
 import { useSpeech, hush, wait } from '@/hooks/useSpeech'
 import { READ_STORIES, READ_DEFAULTS, loadReadSettings, saveReadSettings, type RStory, type ReadSettings } from '@/lib/readStories'
-import { toStory, isAppImg, MATERIE, LIVELLI, type ReadTextRow } from '@/lib/readTexts'
+import { toStory, rowsForLang, isAppImg, MATERIE, LIVELLI, lvName, lvDesc, type ReadTextRow } from '@/lib/readTexts'
 import SectionTitle from './SectionTitle'
 import Tedo from './Tedo'
 import QText from './QText'
@@ -41,7 +41,7 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
         const r = await fetch('/api/read-texts')
         if (!r.ok) return
         const j = await r.json()
-        const rows = (j.items as ReadTextRow[] ?? [])
+        const rows = rowsForLang(j.items as ReadTextRow[] ?? [], lang)
         const rawStories = rows.map(toStory)
         const urls = [...new Set(rawStories.flatMap(x => [...x.parts.map(p => p.img), ...x.words.map(w => w[3])].filter((u): u is string => !!u && !isAppImg(u))))]
         let map: Record<string, string> = {}
@@ -68,7 +68,7 @@ export default function ReadUnderstandView({ onBack, allowSettings = false }: { 
     }
     void load()
     return () => { cancelled = true }
-  }, [allowSettings])
+  }, [allowSettings, lang])
   return (
     <>
       <SectionTitle emoji="🔎" title={T.title} sub={T.homeSub} onBack={() => { hush(); story ? setStory(null) : mat && school.length ? setMat(null) : onBack() }} spot="capisco" />
@@ -95,7 +95,7 @@ function Shelf({ school, friends, st, mat, setMat, onOpen, fr }: { school: RStor
   const item = (x: RStory) => (
     <button key={x.id} className={s.story} onClick={() => onOpen(x)}>
       <span className={s.cover}>{x.cover}</span>
-      <span><span className={s.storyTitle}>{x.title}</span><span className={s.storyInfo}>{T.parts(x.parts.length)}{lv(x.livello) ? ` · ${lv(x.livello)!.e} ${fr ? lv(x.livello)!.fr : lv(x.livello)!.name}` : ''}</span></span>
+      <span><span className={s.storyTitle}>{x.title}</span><span className={s.storyInfo}>{T.parts(x.parts.length)}{lv(x.livello) ? ` · ${lv(x.livello)!.e} ${lvName(lv(x.livello)!, fr)}` : ''}</span></span>
     </button>
   )
   const shelves = [
@@ -363,7 +363,8 @@ function Retell({ story, onEnd }: { story: RStory; onEnd: () => void }) {
 
 /** Impostazioni (area Genitore; nella demo nell'elenco delle storie) */
 export function ReadUnderstandSettingsPanel({ onChange }: { onChange?: (v: ReadSettings) => void }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const fr = lang === 'fr'
   const T = t.readUnd
   const [st, setSt] = useState<ReadSettings>(READ_DEFAULTS)
   const [saved, setSaved] = useState(false)
@@ -385,12 +386,12 @@ export function ReadUnderstandSettingsPanel({ onChange }: { onChange?: (v: ReadS
       {yn('why', T.setWhy)}
       {yn('auto', T.setAuto)}
       <div className={p.group}>
-        <span className={p.label}>🌱 Il suo livello: vede per primi questi testi</span>
-        <div className={p.chips}>{LIVELLI.map((l, i) => <button key={l.name} className={p.chip} aria-pressed={st.livello === i + 1} onClick={() => set({ ...st, livello: i + 1 })} title={l.desc}>{l.e} {l.name}</button>)}</div>
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-soft)' }}>{LIVELLI[st.livello - 1]?.desc}</span>
+        <span className={p.label}>{fr ? '🌱 Son niveau : il voit d’abord ces textes' : '🌱 Il suo livello: vede per primi questi testi'}</span>
+        <div className={p.chips}>{LIVELLI.map((l, i) => <button key={l.name} className={p.chip} aria-pressed={st.livello === i + 1} onClick={() => set({ ...st, livello: i + 1 })} title={lvDesc(l, fr)}>{l.e} {lvName(l, fr)}</button>)}</div>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-soft)' }}>{LIVELLI[st.livello - 1] ? lvDesc(LIVELLI[st.livello - 1], fr) : ''}</span>
       </div>
       <div className={p.group}>
-        <span className={p.label}>📚 Vede anche i testi degli altri livelli</span>
+        <span className={p.label}>{fr ? '📚 Il voit aussi les textes des autres niveaux' : '📚 Vede anche i testi degli altri livelli'}</span>
         <div className={p.chips}>{([[true, t.reading.yes], [false, t.reading.no]] as [boolean, string][]).map(([v, l]) => <button key={l} className={p.chip} aria-pressed={st.altri === v} onClick={() => set({ ...st, altri: v })}>{l}</button>)}</div>
       </div>
       {saved && <div className={p.saved}>{t.common.saved}</div>}

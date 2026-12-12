@@ -7,7 +7,7 @@ import { useSpeech } from '@/hooks/useSpeech'
 import s from '@/app/page.module.css'
 
 /** Le sezioni da poco nell'app: il bollino «nuovo» sulla cartella e sulla sezione */
-const NEW: SectionId[] = ['rubrica', 'primilettura', 'cuccioli', 'lettere', 'mie', 'prep']
+const NEW: SectionId[] = ['dettato', 'rubrica', 'primilettura', 'cuccioli', 'lettere', 'mie', 'prep']
 
 /** 🏠 La home a cartelle: «Di nuovo» (le ultime usate) e le cartelle con le sezioni visibili; una cartella con una sola sezione apre quella */
 export default function HomeFolders({ cards, onOpen }: { cards: HomeCard[]; onOpen: (id: SectionId) => void }) {

@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useT } from '@/lib/i18n'
-import { COVERS, MATERIE, LIVELLI, materiaOf, suggestLevel, isAppImg, splitParts, splitSentences, cleanReadContent, type ReadContent, type ReadQuestion, type ReadTextRow, type QuizQuestion } from '@/lib/readTexts'
+import { COVERS, MATERIE, LIVELLI, materiaOf, suggestLevel, isAppImg, splitParts, splitSentences, cleanReadContent, rowsForLang, lvName, lvDesc, type ReadContent, type ReadQuestion, type ReadTextRow, type QuizQuestion } from '@/lib/readTexts'
 import type { QType } from '@/lib/readStories'
 import s from './ReadUnderstand.module.css'
 
@@ -19,8 +19,9 @@ const EMPTY: Draft = { title: '', cover: '📖', raw: '', content: { words: [], 
  * (tipo, domanda, risposta giusta e sbagliate, la frase dove c'è la risposta), le parole nuove e i momenti.
  */
 export default function ReadTextsEditor() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const E = t.readUnd.ed
+  const lg: 'it' | 'fr' = lang === 'fr' ? 'fr' : 'it'
   const [list, setList] = useState<ReadTextRow[]>([])
   const [draft, setDraftState] = useState<Draft | null>(null)
   const draftRef = useRef<Draft | null>(null)
@@ -35,8 +36,8 @@ export default function ReadTextsEditor() {
   const [pasteTxt, setPasteTxt] = useState('')
   const [busy, setBusy] = useState(false)
   const reload = useCallback(async () => {
-    try { const r = await fetch('/api/read-texts'); if (r.ok) setList((await r.json()).items ?? []) } catch (_) {}
-  }, [])
+    try { const r = await fetch('/api/read-texts'); if (r.ok) setList(rowsForLang((await r.json()).items ?? [], lg)) } catch (_) {}
+  }, [lg])
   useEffect(() => { reload() }, [reload])
 
   const content = draft?.content
@@ -50,7 +51,7 @@ export default function ReadTextsEditor() {
     await new Promise(r => setTimeout(r, 30))
     const d = draftRef.current
     if (!d) return
-    const content = { ...d.content, livello: d.content.livello ?? suggestLevel(d.content).level, tag: (d.content.tag ?? '').trim() || undefined }
+    const content = { ...d.content, lang: d.content.lang ?? lg, livello: d.content.livello ?? suggestLevel(d.content).level, tag: (d.content.tag ?? '').trim() || undefined }
     if (!d.title.trim() || !content.parts.length) { fail(E.needs); return }
     const bad = content.parts.findIndex(p => p.q && (!p.q.text.trim() || !p.q.right.trim() || !p.q.wrong.some(w => w.trim())))
     const badQ = (content.quiz ?? []).findIndex(x => (x.q.trim() || x.right.trim() || x.wrong.some(w => w.trim())) && (!x.q.trim() || !x.right.trim() || !x.wrong.some(w => w.trim())))
@@ -82,14 +83,14 @@ export default function ReadTextsEditor() {
           <span style={{ fontSize: 28 }}>{x.cover}</span>
           <span style={{ flex: 1, fontSize: 16, fontWeight: 800 }}>{x.title}
             <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--text-soft)' }}>
-              {(() => { const m = MATERIE.find(z => z.id === materiaOf(x.content))!, l = x.content?.livello ? LIVELLI[x.content.livello - 1] : null; return `${m.e} ${m.name}${l ? ` · ${l.e} ${l.name}` : ''}${x.content?.tag ? ` · 🏷️ ${x.content.tag}` : ''}` })()}
+              {(() => { const m = MATERIE.find(z => z.id === materiaOf(x.content))!, l = x.content?.livello ? LIVELLI[x.content.livello - 1] : null; return `${m.e} ${lg === 'fr' ? m.fr : m.name}${l ? ` · ${l.e} ${lvName(l, lg === 'fr')}` : ''}${x.content?.tag ? ` · 🏷️ ${x.content.tag}` : ''}` })()}
             </span>
           </span>
           <button style={chip(false)} onClick={() => setDraft({ id: x.id, title: x.title, cover: x.cover, raw: '', content: x.content })} aria-label={E.edit}>{E.edit}</button>
           <button style={chip(false)} onClick={() => remove(x)} aria-label={E.remove}>{E.remove}</button>
         </div>
       ))}
-      <button className={`${s.btn} ${s.main}`} onClick={() => { setMsg(''); setDraft({ ...EMPTY, content: { words: [], parts: [], seq: [] } }) }}>{E.add}</button>
+      <button className={`${s.btn} ${s.main}`} onClick={() => { setMsg(''); setDraft({ ...EMPTY, content: { words: [], parts: [], seq: [], lang: lg } }) }}>{E.add}</button>
       {/* 📥 una lezione preparata con "Nuova lezione dalla foto": si incolla, e la bozza si riempie da sola (poi si controlla e si salva) */}
       <button className={s.btn} onClick={() => setPasting(p => !p)}>{E.pasteBtn}</button>
       {pasting && (
@@ -100,7 +101,7 @@ export default function ReadTextsEditor() {
             try {
               const raw = pasteTxt.slice(pasteTxt.indexOf('{'), pasteTxt.lastIndexOf('}') + 1)
               const j = JSON.parse(raw)
-              const content = cleanReadContent({ ...(j.content ?? {}), materia: j.materia ?? j.content?.materia, livello: j.livello ?? j.content?.livello, tag: j.tag ?? j.content?.tag })
+              const content = cleanReadContent({ ...(j.content ?? {}), materia: j.materia ?? j.content?.materia, livello: j.livello ?? j.content?.livello, tag: j.tag ?? j.content?.tag, lang: lg })
               if (!content.parts.length) throw new Error('vuota')
               setDraft({ ...EMPTY, title: String(j.title ?? '').slice(0, 80), cover: COVERS.includes(j.cover) ? j.cover : '📖', content })
               setPasting(false); setPasteTxt(''); setMsg(E.pasteOk)
@@ -120,21 +121,21 @@ export default function ReadTextsEditor() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{COVERS.map(c => <button key={c} style={{ ...chip(draft.cover === c), fontSize: 22, width: 46, padding: 0 }} onClick={() => setDraft({ ...draft, cover: c })}>{c}</button>)}</div>
 
       {/* 📚 materia, 🌱 livello (con il suggerimento dell'app) e 🏷️ etichetta solo per il genitore */}
-      <label className={s.sub}>📚 Materia</label>
+      <label className={s.sub}>{lg === 'fr' ? '📚 Matière' : '📚 Materia'}</label>
       <select style={input} value={materiaOf(draft.content)} onChange={e => setDraft({ ...draft, content: { ...draft.content, materia: e.target.value as ReadContent['materia'] } })}>
-        {MATERIE.map(m => <option key={m.id} value={m.id}>{m.e} {m.name}</option>)}
+        {MATERIE.map(m => <option key={m.id} value={m.id}>{m.e} {lg === 'fr' ? m.fr : m.name}</option>)}
       </select>
-      <label className={s.sub}>🌱 Livello</label>
+      <label className={s.sub}>{lg === 'fr' ? '🌱 Niveau' : '🌱 Livello'}</label>
       {(() => { const sg = suggestLevel(draft.content), cur = draft.content.livello; return (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
-            {LIVELLI.map((l, i) => <button key={l.name} style={{ ...chip(cur === i + 1), minHeight: 52, fontSize: 14, lineHeight: 1.15 }} onClick={() => setDraft({ ...draft, content: { ...draft.content, livello: i + 1 } })}>{l.e} {l.name}<span style={{ display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85 }}>{l.desc}</span></button>)}
+            {LIVELLI.map((l, i) => <button key={l.name} style={{ ...chip(cur === i + 1), minHeight: 52, fontSize: 14, lineHeight: 1.15 }} onClick={() => setDraft({ ...draft, content: { ...draft.content, livello: i + 1 } })}>{l.e} {lvName(l, lg === 'fr')}<span style={{ display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85 }}>{lvDesc(l, lg === 'fr')}</span></button>)}
           </div>
-          {draft.content.parts.length > 0 && <div className={s.sub} style={{ fontSize: 13 }}>💡 L’app suggerisce <b>{LIVELLI[sg.level - 1].e} {LIVELLI[sg.level - 1].name}</b>: frasi di circa {sg.avg} parole, {sg.words} parole nuove.{!cur && <> <button style={{ ...chip(false), minHeight: 32, fontSize: 13 }} onClick={() => setDraft({ ...draft, content: { ...draft.content, livello: sg.level } })}>Usa questo</button></>}{cur && cur !== sg.level && <i> · l’hai scelto tu</i>}</div>}
+          {draft.content.parts.length > 0 && <div className={s.sub} style={{ fontSize: 13 }}>{lg === 'fr' ? '💡 L’app suggère ' : '💡 L’app suggerisce '}<b>{LIVELLI[sg.level - 1].e} {lvName(LIVELLI[sg.level - 1], lg === 'fr')}</b>{lg === 'fr' ? ` : phrases d’environ ${sg.avg} mots, ${sg.words} mots nouveaux.` : `: frasi di circa ${sg.avg} parole, ${sg.words} parole nuove.`}{!cur && <> <button style={{ ...chip(false), minHeight: 32, fontSize: 13 }} onClick={() => setDraft({ ...draft, content: { ...draft.content, livello: sg.level } })}>{lg === 'fr' ? 'Utiliser celui-ci' : 'Usa questo'}</button></>}{cur && cur !== sg.level && <i>{lg === 'fr' ? ' · c’est vous qui l’avez choisi' : ' · l’hai scelto tu'}</i>}</div>}
         </>
       ) })()}
-      <label className={s.sub}>🏷️ Etichetta solo per te (facoltativa, il bambino non la vede)</label>
-      <input style={input} maxLength={40} value={draft.content.tag ?? ''} placeholder="es. libro di terza, verifica del 15" onChange={e => setDraft({ ...draft, content: { ...draft.content, tag: e.target.value } })} />
+      <label className={s.sub}>{lg === 'fr' ? '🏷️ Étiquette rien que pour vous (facultative, l’enfant ne la voit pas)' : '🏷️ Etichetta solo per te (facoltativa, il bambino non la vede)'}</label>
+      <input style={input} maxLength={40} value={draft.content.tag ?? ''} placeholder={lg === 'fr' ? 'ex. livre de CE2, contrôle du 15' : 'es. libro di terza, verifica del 15'} onChange={e => setDraft({ ...draft, content: { ...draft.content, tag: e.target.value } })} />
 
       {/* il testo: si incolla e si divide in pezzetti */}
       <label className={s.sub}>{E.textLab}</label>
@@ -298,7 +299,7 @@ function PartPhoto({ img, onChange }: { img?: string; onChange: (u: string | und
       const fd = new FormData(); fd.append('file', new File([blob], 'foto.jpg', { type: 'image/jpeg' }))
       const r = await fetch('/api/qphotos', { method: 'POST', body: fd }); if (!r.ok) throw new Error('upload')
       const j = await r.json(); setPreview(j.signed); onChange(j.url)
-    } catch (_) { alert('La foto non si è caricata: controlla la connessione e riprova.') }
+    } catch (_) { alert(document.documentElement.lang === 'fr' ? 'La photo ne s’est pas chargée : vérifiez la connexion et réessayez.' : 'La foto non si è caricata: controlla la connessione e riprova.') }
     setBusy(false)
   }
   const lab: React.CSSProperties = { flex: 1, minHeight: 46, borderRadius: 12, border: '2px dashed #5468D8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: '#5468D8', cursor: 'pointer' }

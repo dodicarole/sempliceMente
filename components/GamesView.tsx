@@ -49,18 +49,18 @@ export default function GamesView({ onBack, allowSettings = false }: { onBack: (
     const g = game.current
     const fit = () => { const top = g.getBoundingClientRect().top; g.style.height = Math.max(380, window.innerHeight - top - 12) + 'px' }
     g.scrollIntoView({ block: 'start' }); fit(); window.addEventListener('resize', fit)
-    const stop = mountTedoAmici(g, { allowSettings, onWin: () => autoStar() })
+    const stop = mountTedoAmici(g, { allowSettings, lang: lang === 'fr' ? 'fr' : 'it', onWin: () => autoStar() })
     return () => { window.removeEventListener('resize', fit); stop() }
-  }, [allowSettings, numTedo])
+  }, [allowSettings, numTedo, lang])
   return (
     <>
       <SectionTitle emoji="🎲" title={t.games.title} sub={t.games.homeSub} onBack={() => { hush(); onBack() }} spot="giochi" />
       {numTedo ? (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, borderRadius: 20, padding: '8px 10px', color: '#fff', background: '#E8590C' }}>
-            <button onClick={() => { hush(); setNumTedo(false) }} aria-label="Torna ai giochi"
+            <button onClick={() => { hush(); setNumTedo(false) }} aria-label={lang === 'fr' ? 'Retour aux jeux' : 'Torna ai giochi'}
               style={{ flex: 'none', minWidth: 52, minHeight: 52, border: 'none', borderRadius: 16, background: 'rgba(255,255,255,.22)', color: '#fff', fontSize: 22, fontWeight: 900, fontFamily: 'inherit', cursor: 'pointer' }}>←</button>
-            <span style={{ fontSize: 18, fontWeight: 900 }}>🐸 Tedo mangione dei numeri</span>
+            <span style={{ fontSize: 18, fontWeight: 900 }}>{lang === 'fr' ? '🐸 Tedo le gourmand des nombres' : '🐸 Tedo mangione dei numeri'}</span>
           </div>
           <div ref={game} className="smta" style={{ display: 'flex', flexDirection: 'column', gap: 10, height: 480, padding: 0 }} />
         </>

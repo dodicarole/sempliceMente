@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useChildren } from '@/lib/children'
 import { loadDeadlines, saveDeadlines, scheduleDeadlines, deadlineProgress, DL_SEC, dlMeta, dlSteps, isSpecial, isoOf, type DlSec, type DlSpecial, type DlStore, type Deadline } from '@/lib/deadlines'
 import { useSectionInfo } from './PlanParts'
+import { rowsForLang, type ReadTextRow } from '@/lib/readTexts'
+import { useT } from '@/lib/i18n'
 import { loadPlans, todayIso } from '@/lib/plans'
 import s from './Plan.module.css'
 
@@ -27,6 +29,7 @@ export default function DeadlinesPanel({ onChange }: { onChange: () => void }) {
   const [items, setItems] = useState<Record<DlSpecial, Item[]>>({ poesia: [], capisco: [], english: READY })
   const [form, setForm] = useState<null | { sec: DlSec; item: string; what: string; date: string; min: number; days: number[] }>(null)
   const info = useSectionInfo()
+  const { lang } = useT()
   const others = info.list.filter(x => !DAILY.includes(x.id) && !isSpecial(x.id))
   const specials = (Object.keys(DL_SEC) as DlSpecial[]).filter(k => info.byId(k))
   const itemsOf = (sec: DlSec): Item[] => (isSpecial(sec) ? items[sec] : [])
@@ -37,8 +40,8 @@ export default function DeadlinesPanel({ onChange }: { onChange: () => void }) {
     try { poems = (JSON.parse(localStorage.getItem('poesie') || '{}').list ?? []).map((p: { id: string; title: string; stanzas?: unknown[] }) => ({ id: p.id, title: p.title, parts: p.stanzas?.length ?? 1 })) } catch (_) {}
     try { mine = (JSON.parse(localStorage.getItem('spell_liste') || '[]') as { id: string; name: string }[]).map(l => ({ id: l.id, title: l.name })) } catch (_) {}
     setItems(v => ({ ...v, poesia: poems, english: [...READY, ...mine] }))
-    fetch('/api/read-texts').then(r => (r.ok ? r.json() : { items: [] })).then(j => setItems(v => ({ ...v, capisco: (j.items ?? []).map((x: { id: string; title: string }) => ({ id: x.id, title: x.title })) }))).catch(() => {})
-  }, [kids.active?.id])
+    fetch('/api/read-texts').then(r => (r.ok ? r.json() : { items: [] })).then(j => setItems(v => ({ ...v, capisco: rowsForLang((j.items ?? []) as ReadTextRow[], lang).map((x: { id: string; title: string }) => ({ id: x.id, title: x.title })) }))).catch(() => {})
+  }, [kids.active?.id, lang])
   const save = (n: DlStore) => { saveDeadlines(n); setSt({ ...n }); onChange() }
   // i minuti della recita già nel piano contano per il tetto
   const extra = useMemo(() => { const e: Record<string, number> = {}; const p = loadPlans(); for (const [k, d] of Object.entries(p.days)) for (const x of d.steps) if (x.auto === 'recita') e[k] = (e[k] ?? 0) + x.min; return e }, [st])

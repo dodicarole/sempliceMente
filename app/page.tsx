@@ -41,6 +41,7 @@ import LettereView from '@/components/LettereView'
 import CuccioliView from '@/components/CuccioliView'
 import PrimiLetturaView from '@/components/PrimiLetturaView'
 import RubricaView from '@/components/RubricaView'
+import DettatoView from '@/components/DettatoView'
 import CosaFaView from '@/components/CosaFaView'
 import PlanToday from '@/components/PlanToday'
 import HomeFolders from '@/components/HomeFolders'
@@ -60,7 +61,7 @@ import s from './page.module.css'
 
 type AuthState    = 'loading' | 'unauthenticated' | 'authenticated'
 type View         = 'child' | 'parent'
-type ChildSection = 'home' | 'rubrica' | 'zaino' | 'routine' | 'agenda' | 'timer' | 'emotions' | 'storie' | 'numeri' | 'tabelline' | 'scomponi' | 'nomi' | 'english' | 'primapoi' | 'calma' | 'stelline' | 'orologio' | 'soldi' | 'sillabe' | 'doppie' | 'confronta' | 'contrari' | 'precsucc' | 'diario' | 'capisco' | 'giochi' | 'poesia' | 'hoha' | 'femminile' | 'serve' | 'piugrande' | 'glr' | 'domande' | 'amici' | 'chi' | 'cosafa' | 'prep' | 'mie' | 'lettere' | 'cuccioli' | 'primilettura'
+type ChildSection = 'home' | 'rubrica' | 'zaino' | 'routine' | 'agenda' | 'timer' | 'emotions' | 'storie' | 'numeri' | 'tabelline' | 'scomponi' | 'nomi' | 'english' | 'primapoi' | 'calma' | 'stelline' | 'orologio' | 'soldi' | 'sillabe' | 'doppie' | 'confronta' | 'contrari' | 'precsucc' | 'diario' | 'capisco' | 'giochi' | 'poesia' | 'hoha' | 'femminile' | 'serve' | 'piugrande' | 'glr' | 'domande' | 'amici' | 'chi' | 'cosafa' | 'prep' | 'mie' | 'lettere' | 'cuccioli' | 'primilettura' | 'dettato'
 type ParentState  = 'locked' | 'unlocked' | 'changing-pin-1' | 'changing-pin-2'
 
 // ── Demo data (stessi contenuti di default di un nuovo account) ─────────────
@@ -255,9 +256,14 @@ export default function Home() {
   // ── Loading ──────────────────────────────────────────────────────────────
   if (authState === 'loading') {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-soft)' }}>
-        {t.common.loading}
-      </div>
+      <main style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24, textAlign: 'center' }}>
+        {/* la schermata d'avvio: è anche quello che Google legge della home */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/icon-192.png" alt="Tedo, la ranocchia di SempliceMente Bimbi" width={96} height={96} style={{ borderRadius: 24 }} />
+        <h1 style={{ margin: 0, fontSize: 28, color: 'var(--text)' }}>SempliceMente Bimbi</h1>
+        <p style={{ margin: 0, fontSize: 17, color: 'var(--text-soft)' }}>{t.demo.tagline}</p>
+        <p style={{ margin: '14px 0 0', fontSize: 14, color: 'var(--text-soft)' }}>{t.common.loading}</p>
+      </main>
     )
   }
 
@@ -364,6 +370,8 @@ export default function Home() {
               <PrimiLetturaView allowSettings onBack={() => setChildSection('home')} />
             ) : childSection === 'rubrica' ? (
               <RubricaView demo onBack={() => setChildSection('home')} />
+            ) : childSection === 'dettato' ? (
+              <DettatoView allowSettings onBack={() => setChildSection('home')} />
             ) : (
               <AgendaView items={DEMO_AGENDA} dayIndex={demoDayIndex} dateLabel={dateLabel} onBack={() => setChildSection('home')} />
             )}
@@ -379,7 +387,7 @@ export default function Home() {
             </button>
           </div>
 
-          <Link href="/sostieni" className={s.aboutLink}>{t.demo.about}</Link>
+          <Link href="/scopri" className={s.aboutLink}>{t.demo.about}</Link>
 
         </div>
       </div>
@@ -515,6 +523,8 @@ export default function Home() {
               <PrimiLetturaView onBack={() => setChildSection('home')} />
             ) : childSection === 'rubrica' ? (
               <RubricaView onBack={() => setChildSection('home')} />
+            ) : childSection === 'dettato' ? (
+              <DettatoView onBack={() => setChildSection('home')} />
             ) : (
               <AgendaView items={agendaItems} dayIndex={dayIndex} dateLabel={dateLabel} onBack={() => setChildSection('home')} />
             )}
@@ -526,7 +536,7 @@ export default function Home() {
           <PlanTracker key={childSection} sec={childSection} onGo={sec => setChildSection(sec)} />
         )}
         {view === 'child' && childSection === 'home' && (
-          <Link href="/sostieni" className={s.aboutLink}>{t.demo.about}</Link>
+          <Link href="/scopri" className={s.aboutLink}>{t.demo.about}</Link>
         )}
 
         {view === 'parent' && (
