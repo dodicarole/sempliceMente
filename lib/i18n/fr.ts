@@ -58,6 +58,7 @@ export const fr: Dict = {
     bannerSub: 'Personnalisez chaque section pour votre enfant',
     login: 'Se connecter',
     about: 'Découvrir le projet →',
+    tagline: 'La journée et l’école, un pas à la fois',
   },
 
   app: {
@@ -408,6 +409,8 @@ export const fr: Dict = {
   },
 
   lettere: { title: 'Des lettres aux chiffres', sub: '« trois cent quarante-sept » → 347' },
+  dettato: { title: 'J’écoute et j’écris', sub: 'Écoute le mot et écris-le' },
+  rubricaSec: { title: 'Mon répertoire', sub: 'Les mots difficiles, de A à Z, avec des quiz' },
   cuccioli: { title: 'Mamans et petits', sub: 'la vache et le veau, la poule et le poussin…' },
   femTitle: { title: 'Le féminin', sub: 'Le chanteur → la chanteuse' },
   coach: {
@@ -483,7 +486,7 @@ export const fr: Dict = {
     parentHint: 'Choisissez l’aide à donner : les mots nouveaux, le nombre de réponses, les questions « pourquoi » et la lecture automatique.',
     schoolTexts: '📝 Les textes de l’école', friendsStories: '📚 Les histoires des amis', noQuestion: 'Ce morceau n’a pas de question : lis-le tranquillement.',
     ed: {
-      title: 'Les textes de l’école', hint: 'Collez un texte de l’école : l’app le découpe en petits morceaux, et vous ajoutez les questions. Le texte est pour l’enfant choisi en haut.',
+      title: 'Les textes de l’école', hint: 'Collez un texte de l’école : l’app le découpe en petits morceaux, et vous ajoutez les questions. Le texte est pour l’enfant choisi en haut. Ici, il y a les textes en français : ceux en italien se voient avec l’app en italien.',
       add: '＋ Nouveau texte', edit: '✏️', remove: '🗑️', confirmRemove: n => `Enlever « ${n} »${nb}?`, empty: 'Encore aucun texte.',
       nameLab: 'Titre', namePh: 'Par exemple : Le hérisson et le renard', coverLab: 'Icône',
       quizLab: '🧠 Le quiz de révision (facultatif) : des questions sur la leçon, à la fin de la lecture', quizAdd: '＋ Ajouter une question au quiz', quizQ: n => `Question ${n} du quiz`, quizBad: n => `Quiz, question ${n} : il faut la question, une réponse ✅ juste et une ❌ fausse.`,
@@ -694,6 +697,7 @@ export const fr: Dict = {
     cuccioli: `Chaque maman a son petit${nb}!`,
     primilettura: `Touche un mot et écoute${nb}!`,
     rubrica: `Chaque mot difficile a sa page${nb}: touche la lettre et tu le trouves${nb}!`,
+    dettato: `Écoute bien, même deux ou trois fois. Puis écris une lettre à la fois${nb}!`,
     capisco: `On lit un petit morceau à la fois. Si tu ne connais pas une réponse, on la cherche ensemble dans le texte${nb}!`,
     precsucc: `Le train avance toujours${nb}: le wagon d’avant, c’est le précédent, celui d’après, c’est le suivant${nb}!`,
   },

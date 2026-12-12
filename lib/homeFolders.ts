@@ -9,7 +9,7 @@ export interface Folder { id: FolderId; e: string; c: string; ids: SectionId[] }
 export const FOLDERS: Folder[] = [
   { id: 'giornata', e: '🗓️', c: '#F08C00', ids: ['routine', 'agenda', 'zaino', 'diario', 'primapoi', 'emotions', 'calma', 'timer', 'stelline'] },
   { id: 'leggere', e: '📖', c: '#1C7ED6', ids: ['primilettura', 'capisco', 'rubrica', 'glr', 'chi', 'cosafa', 'mie', 'domande', 'storie', 'poesia'] },
-  { id: 'scrivere', e: '✏️', c: '#C2255C', ids: ['sillabe', 'doppie', 'hoha', 'femminile', 'prep', 'nomi', 'contrari'] },
+  { id: 'scrivere', e: '✏️', c: '#C2255C', ids: ['sillabe', 'dettato', 'doppie', 'hoha', 'femminile', 'prep', 'nomi', 'contrari'] },
   { id: 'numeri', e: '🔢', c: '#2F9E44', ids: ['numeri', 'confronta', 'piugrande', 'amici', 'lettere', 'precsucc', 'tabelline', 'scomponi', 'orologio', 'soldi'] },
   { id: 'mondo', e: '🌍', c: '#0B7285', ids: ['serve', 'cuccioli', 'english'] },
   { id: 'giochi', e: '🎲', c: '#7048E8', ids: ['giochi'] },
@@ -17,7 +17,7 @@ export const FOLDERS: Folder[] = [
 export const folderOf = (id: SectionId): Folder | undefined => FOLDERS.find(f => f.ids.includes(id))
 /** da quale a quale punto una sezione è utile (1 🌱, 2 🌿, 3 🌳); le sezioni della giornata sono sempre utili */
 const R: Partial<Record<SectionId, [number, number]>> = {
-  sillabe: [1, 1], doppie: [1, 2], hoha: [2, 3], femminile: [2, 3], prep: [2, 3], nomi: [2, 3], contrari: [1, 2],
+  sillabe: [1, 1], dettato: [1, 3], doppie: [1, 2], hoha: [2, 3], femminile: [2, 3], prep: [2, 3], nomi: [2, 3], contrari: [1, 2],
   numeri: [1, 1], confronta: [1, 2], piugrande: [2, 3], amici: [1, 3], lettere: [2, 3], precsucc: [1, 2], tabelline: [2, 3], scomponi: [2, 3], orologio: [1, 3], soldi: [2, 3],
   primilettura: [1, 1], storie: [1, 3], glr: [1, 2], chi: [1, 1], cosafa: [1, 1], mie: [1, 3], domande: [1, 2], capisco: [2, 3], rubrica: [2, 3], poesia: [2, 3], serve: [1, 2], cuccioli: [1, 2], english: [1, 3], giochi: [1, 3],
 }

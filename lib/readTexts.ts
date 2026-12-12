@@ -11,7 +11,7 @@ export interface QuizQuestion { q: string; right: string; more?: string[]; wrong
 /** una parola nuova: parola, spiegazione e, se c'è, l'emoji e la foto che si aprono quando il bambino la tocca */
 export type ReadWord = [string, string, string?, string?]
 /** materia, livello (1–6) ed etichetta del genitore (il bambino non la vede) */
-export interface ReadContent { words: ReadWord[]; parts: { text: string[]; q: ReadQuestion | null; pic?: string; img?: string }[]; seq: string[]; quiz?: QuizQuestion[]; materia?: Materia; livello?: number; tag?: string }
+export interface ReadContent { words: ReadWord[]; parts: { text: string[]; q: ReadQuestion | null; pic?: string; img?: string }[]; seq: string[]; quiz?: QuizQuestion[]; materia?: Materia; livello?: number; tag?: string; lang?: 'it' | 'fr' }
 
 /** 📚 le materie: una carta per ognuna (il bambino vede solo quelle con almeno un testo) */
 export type Materia = 'storia' | 'geografia' | 'scienze' | 'letture' | 'feste' | 'varie'
@@ -20,16 +20,23 @@ export const MATERIE: { id: Materia; e: string; name: string; fr: string; c: str
   { id: 'scienze', e: '🔬', name: 'Scienze', fr: 'Sciences', c: '#1C7ED6' }, { id: 'letture', e: '📖', name: 'Letture', fr: 'Lectures', c: '#E8590C' },
   { id: 'feste', e: '🎄', name: 'Feste e stagioni', fr: 'Fêtes et saisons', c: '#E03131' }, { id: 'varie', e: '📦', name: 'Varie', fr: 'Divers', c: '#7048E8' },
 ]
+/** la lingua di un testo del genitore: i testi senza lingua sono di prima, quindi in italiano */
+export const textLang = (c: Partial<ReadContent> | undefined): 'it' | 'fr' => (c?.lang === 'fr' ? 'fr' : 'it')
+/** solo i testi della lingua dell'app: quelli in italiano restano nella sezione in italiano, quelli in francese in quella francese */
+export const rowsForLang = <T extends { content: ReadContent }>(rows: T[], lang: string): T[] => rows.filter(r => textLang(r.content) === (lang === 'fr' ? 'fr' : 'it'))
 export const materiaOf = (c: Partial<ReadContent> | undefined): Materia => (MATERIE.some(m => m.id === c?.materia) ? c!.materia! : 'varie')
 /** 🌱 i 6 livelli, come una pianta che cresce (due per ogni gradino della home: 🌱 1–2, 🌿 3–4, 🌳 5–6). Non contano l'età né la classe. */
-export const LIVELLI: { e: string; name: string; fr: string; desc: string }[] = [
-  { e: '🫘', name: 'Seme', fr: 'Graine', desc: 'frasi di 3–4 parole, una figura per frase' },
-  { e: '🌱', name: 'Germoglio', fr: 'Pousse', desc: 'frasi brevi, poche parole nuove' },
-  { e: '🌿', name: 'Piantina', fr: 'Petite plante', desc: 'frasi semplici, qualche parola nuova' },
-  { e: '🪴', name: 'Arbusto', fr: 'Arbuste', desc: 'pezzetti di più frasi' },
-  { e: '🌳', name: 'Albero', fr: 'Arbre', desc: 'il testo quasi come il libro' },
-  { e: '🍎', name: 'Albero con i frutti', fr: 'Arbre fruitier', desc: 'il testo del libro com’è' },
+export const LIVELLI: { e: string; name: string; fr: string; desc: string; descFr: string }[] = [
+  { e: '🫘', name: 'Seme', fr: 'Graine', desc: 'frasi di 3–4 parole, una figura per frase', descFr: 'phrases de 3–4 mots, une image par phrase' },
+  { e: '🌱', name: 'Germoglio', fr: 'Pousse', desc: 'frasi brevi, poche parole nuove', descFr: 'phrases courtes, peu de mots nouveaux' },
+  { e: '🌿', name: 'Piantina', fr: 'Petite plante', desc: 'frasi semplici, qualche parola nuova', descFr: 'phrases simples, quelques mots nouveaux' },
+  { e: '🪴', name: 'Arbusto', fr: 'Arbuste', desc: 'pezzetti di più frasi', descFr: 'des morceaux de plusieurs phrases' },
+  { e: '🌳', name: 'Albero', fr: 'Arbre', desc: 'il testo quasi come il libro', descFr: 'le texte presque comme dans le livre' },
+  { e: '🍎', name: 'Albero con i frutti', fr: 'Arbre fruitier', desc: 'il testo del libro com’è', descFr: 'le texte du livre tel quel' },
 ]
+/** il nome e la spiegazione di un livello nella lingua dell'app */
+export const lvName = (l: { name: string; fr: string }, fr: boolean) => (fr ? l.fr : l.name)
+export const lvDesc = (l: { desc: string; descFr: string }, fr: boolean) => (fr ? l.descFr : l.desc)
 /** il livello che l'app suggerisce: quanto sono lunghe le frasi e quante parole nuove ci sono */
 export function suggestLevel(c: ReadContent): { level: number; avg: number; words: number } {
   const fr = c.parts.flatMap(p => p.text).filter(Boolean)
@@ -88,7 +95,7 @@ export function cleanReadContent(raw: unknown): ReadContent {
   })).filter(x => x.q && x.right && x.wrong.length)
   const livello = Math.round(Number(c.livello))
   const tag = str(c.tag, 40)
-  return { words, parts, seq, quiz, materia: materiaOf(c), ...(livello >= 1 && livello <= 6 ? { livello } : {}), ...(tag ? { tag } : {}) }
+  return { words, parts, seq, quiz, materia: materiaOf(c), ...(livello >= 1 && livello <= 6 ? { livello } : {}), ...(tag ? { tag } : {}), lang: textLang(c) }
 }
 
 /** Un testo del genitore nel formato delle storie già pronte (senza immagini: le scene usano la copertina) */

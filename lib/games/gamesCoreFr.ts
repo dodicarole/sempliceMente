@@ -50,6 +50,7 @@ const GAMES=[
   ['🔢 Nombres'],
   ['merc','🛒','Le petit marché d’Elio','Elio achète deux choses : paie avec les bonnes pièces.','#E8A400'],
   ['colpo','🎯','Combien ? En un coup d’œil','Les points apparaissent un instant : combien y en avait-il ?','#5F3DC4'],
+  ['mangianum','🐸','Tedo le gourmand des nombres','Tedo mange seulement les nombres amis : 7 et… 3 !','#E8590C'],
   ['💛 Émotions et règles'],
   ['emo','😊','Comment se sent-il ?','Lis ce qui arrive aux amis et choisis la bonne émotion.','#E64980'],
   ['stop','🚦','Stop ou go ?','Touche seulement au vert : au rouge, on attend.','#E03131'],

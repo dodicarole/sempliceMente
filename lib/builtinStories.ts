@@ -201,6 +201,37 @@ const STORIES: BuiltinStory[] = [
     ],
   },
   {
+    slug: 'meky-recita-natale',
+    title: { it: 'Meky e la recita di Natale', fr: 'Meky et le spectacle de Noël' },
+    icon: '🎄',
+    pages: [
+      { icon: '🎄', image: '/storie/meky-recita/01-recita.png', text: {
+        it: "A scuola facciamo la recita di Natale. Meky fa la stella!",
+        fr: `À l’école, on fait le spectacle de Noël. Meky joue l’étoile${nb}!` } },
+      { icon: '😳', image: '/storie/meky-recita/02-timido.png', text: {
+        it: "Meky è un po’ timido. Ha paura di sbagliare davanti a tutti.",
+        fr: `Meky est un peu timide. Il a peur de se tromper devant tout le monde.` } },
+      { icon: '👩‍🏫', image: '/storie/meky-recita/03-prove.png', text: {
+        it: "La maestra dice: «Va bene avere un po’ di paura. Proviamo insieme.» Ogni giorno Meky prova la sua frase.",
+        fr: `La maîtresse dit${nb}: «${nb}C’est normal d’avoir un peu peur. On répète ensemble.${nb}» Chaque jour, Meky répète sa phrase.` } },
+      { icon: '🏠', image: '/storie/meky-recita/04-casa.png', text: {
+        it: "A casa Meky prova con la mamma. Più prova, più diventa facile.",
+        fr: `À la maison, Meky répète avec maman. Plus il répète, plus c’est facile.` } },
+      { icon: '💓', image: '/storie/meky-recita/05-gente.png', text: {
+        it: "Il giorno della recita c’è tanta gente. Il cuore di Meky batte forte. Cerca la mamma: lei lo saluta.",
+        fr: `Le jour du spectacle, il y a beaucoup de monde. Le cœur de Meky bat fort. Il cherche maman${nb}: elle lui fait coucou.` } },
+      { icon: '🌬️', image: '/storie/meky-recita/06-frase.png', text: {
+        it: "Meky fa un respiro lungo e dice la sua frase: «Buon Natale a tutti!»",
+        fr: `Meky respire longuement et dit sa phrase${nb}: «${nb}Joyeux Noël à tous${nb}!${nb}»` } },
+      { icon: '👏', image: '/storie/meky-recita/07-applausi.png', text: {
+        it: "Alla fine tutti applaudono. Meky sorride: ce l’ha fatta!",
+        fr: `À la fin, tout le monde applaudit. Meky sourit${nb}: il a réussi${nb}!` } },
+      { icon: '⭐', image: '/storie/meky-recita/08-ce-la-faccio.png', text: {
+        it: "Avere un po’ di paura è normale. Provo tante volte, respiro e ce la faccio.",
+        fr: `Avoir un peu peur, c’est normal. Je répète plein de fois, je respire et j’y arrive.` } },
+    ],
+  },
+  {
     slug: 'siamo-diversi',
     title: { it: 'Il mondo è bello perché siamo diversi', fr: 'Le monde est beau parce que nous sommes différents' },
     icon: '🌈',

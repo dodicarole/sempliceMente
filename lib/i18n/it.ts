@@ -56,6 +56,7 @@ export const it = {
     bannerSub: 'Personalizza ogni sezione per il tuo bambino',
     login: 'Accedi',
     about: 'Scopri il progetto →',
+    tagline: 'La giornata e la scuola, un passo alla volta',
   },
 
   app: {
@@ -406,6 +407,8 @@ export const it = {
   },
 
   lettere: { title: 'Dalle lettere alle cifre', sub: '«trecentoquarantasette» → 347' },
+  dettato: { title: 'Ascolto e scrivo', sub: 'Ascolta la parola e scrivila' },
+  rubricaSec: { title: 'La mia rubrica', sub: 'Le parole difficili, dalla A alla Z, con i quiz' },
   cuccioli: { title: 'Mamme e cuccioli', sub: 'la mucca e il vitello, la gallina e il pulcino…' },
   femTitle: { title: 'Il femminile', sub: 'Dottore → dottoressa' },
   coach: {
@@ -481,7 +484,7 @@ export const it = {
     parentHint: 'Scegli quanto aiuto dare: le parole nuove, quante risposte, le domande “perché” e la lettura automatica.',
     schoolTexts: '📝 I testi di scuola', friendsStories: '📚 Le storie degli amici', noQuestion: 'Questo pezzetto non ha domande: leggilo con calma.',
     ed: {
-      title: 'I testi di scuola', hint: 'Incolla un testo della scuola: l’app lo divide in pezzetti, e tu aggiungi le domande. Il testo è per il figlio scelto in alto.',
+      title: 'I testi di scuola', hint: 'Incolla un testo della scuola: l’app lo divide in pezzetti, e tu aggiungi le domande. Il testo è per il figlio scelto in alto. Qui ci sono i testi in italiano: quelli in francese si vedono con l’app in francese.',
       add: '＋ Nuovo testo', edit: '✏️', remove: '🗑️', confirmRemove: (n: string): string => `Togliere “${n}”?`, empty: 'Ancora nessun testo.',
       nameLab: 'Titolo', namePh: 'Per esempio: Il riccio e la volpe', coverLab: 'Icona',
       quizLab: '🧠 Il quiz di ripasso (facoltativo): domande sulla lezione, alla fine della lettura', quizAdd: '＋ Aggiungi una domanda del quiz', quizQ: (n: number): string => `Domanda ${n} del quiz`, quizBad: (n: number): string => `Quiz, domanda ${n}: servono la domanda, una risposta ✅ giusta e una ❌ sbagliata.`,
@@ -691,6 +694,7 @@ export const it = {
     cuccioli: 'Ogni mamma ha il suo cucciolo: la mamma è grande, il cucciolo è piccolo!',
     primilettura: 'Tocca una parola e ascolta: piano piano la leggi da solo!',
     rubrica: 'Ogni parola difficile ha la sua pagina: tocca la lettera e la trovi!',
+    dettato: 'Ascolta bene, anche due o tre volte. Poi scrivi una lettera alla volta!',
     capisco: 'Leggiamo un pezzetto alla volta. Se una risposta non la sai, la cerchiamo insieme nel testo!',
     precsucc: 'Il treno va sempre avanti: il vagone prima è il precedente, quello dopo è il successivo!',
   },
